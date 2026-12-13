@@ -2,6 +2,9 @@
 
 **Tracking every Mumbai Local ticket, end to end.**
 
+*The 8:12 rush is chaos. Your dashboard shouldn't be.*
+Break it on purpose, find it in one click, and match every rupee to a ticket.
+
 Team **Trace Express**: Kunal Choubey, Aniruddh Dubey, Sneha Tiwari.
 Shortlisted for the Observability Hackathon 2026 by Grafana & Friends Mumbai,
 Track 3: *Mumbai Local Tracker: End-to-End Observability for Ticketing and Payments*.
@@ -99,6 +102,13 @@ grafana/             provisioned datasources and the RailLens dashboard
 scripts/verify.py    end-to-end scenario check
 docs/superpowers/    design and implementation plan
 ```
+
+## Roadmap
+
+Real station maps, timetable-driven trains and a monitored live-data overlay are planned in
+[`docs/superpowers/specs/2026-12-13-railway-data-and-maps.md`](docs/superpowers/specs/2026-12-13-railway-data-and-maps.md).
+Short version: there is no official public API for live Mumbai Local positions, so the plan uses
+open map and timetable data first and treats any live feed as an optional, monitored dependency.
 
 ## Stack
 

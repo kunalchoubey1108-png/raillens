@@ -60,6 +60,10 @@
   .shade { height: 12px; background: linear-gradient(#aeb6c4, rgba(221,226,234,0)); opacity: .55; }
   .blurb { padding: 18px 22px 0; max-width: 300px; font-size: 12px; color: var(--muted); }
   .blurb p { margin: 0 0 10px; }
+  .blurb .lead { color: var(--ink); font-weight: 600; font-size: 13px; }
+  .tag { position: absolute; left: 23px; top: 58px; margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .head { height: 52px; line-height: 1.3; text-align: center; }
+  .head small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
 
   .head { height: 44px; display: grid; place-items: center; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 13px; }
   .row { display: grid; grid-template-columns: 64px 1fr 56px; min-height: 76px; }
@@ -146,18 +150,20 @@
       <div>
         <div class="hero">
           <h1>mumbai local</h1>
+          <p class="tag">chaos, on a schedule.</p>
           <div class="clock">live<span id="clock">--:--</span></div>
           <div class="sun" aria-hidden="true"></div>
         </div>
         <div class="shade" aria-hidden="true"></div>
         <div class="blurb">
+          <p class="lead">the 8:12 rush is chaos. your dashboard shouldn't be.</p>
           <p>RailLens follows one booking ID from tap to QR ticket, across every trace, log line and metric.</p>
           <p>Start a scenario here and watch it land on the Grafana dashboard. Changes reach the services within a second.</p>
         </div>
       </div>
 
       <div class="side">
-        <div class="head">chaos schedule</div>
+        <div class="head">chaos schedule<small>break it on purpose. find it in one click.</small></div>
 
         <div class="row" data-scenario="ticket">
           <div class="when"></div>
@@ -201,7 +207,7 @@
       <div class="side plain ledger">
         <h2>paid, no ticket</h2>
         <div id="count" class="count" aria-live="polite">0</div>
-        <div class="sub">bookings in the last 5 min, found by reconciliation</div>
+        <div class="sub">bookings in the last 5 min, found by reconciliation.<br>every rupee matched to a ticket.</div>
         <ul id="ids" class="ids"></ul>
         <div id="empty" class="empty">No commuter is waiting on a ticket.</div>
       </div>
@@ -219,7 +225,7 @@
           <li>see "p95 latency by service" in grafana</li>
         </ul>
         <div class="fix">
-          <div><strong>idempotency key</strong><span>retries dedupe on booking ID, no double charge</span></div>
+          <div><strong>idempotency key</strong><span>retry all you like, pay once.</span></div>
           <button id="idem" class="switch" role="switch" aria-checked="false" aria-label="Idempotency key fix"></button>
         </div>
       </div>
@@ -229,7 +235,7 @@
   </main>
 
   <aside class="rail" aria-hidden="true">
-    <div class="vert" style="margin-top:auto">observability hackathon 2026<br>grafana &amp; friends mumbai</div>
+    <div class="vert" style="margin-top:auto">calm dashboards<br>for chaotic mornings</div>
     <div id="health" class="health" title="Any scenario running"></div>
   </aside>
 </div>
