@@ -114,9 +114,10 @@ M1 must happen before the final. Do M2 if M1 is verified with `make verify`. Do 
   are `raillens_bookings_total{status, line, src_station}` and the map joins on `(line, src_station)`.
 - No station field in the payment ledger. Instead, a new flag `ticket_failure_line` limits ticket
   failures to one line, so the map shows a whole line going red. The chaos page has a line picker.
-- The basemap stays on Grafana's default (CARTO): offline it is blank and the tracks and stations
-  still draw.
-- The Geomap panel and the GeoJSON layer are not yet checked in a running Grafana (Docker pending).
+- The basemap is OpenStreetMap's standard tiles. Grafana's default (CARTO) now shows "API KEY
+  REQUIRED" over every tile. Offline the basemap is blank and the tracks and stations still draw.
+- Checked in the running stack on 2026-12-13: both maps render, and a Western-only outage turns
+  only Western stations red.
 
 **M2 as built (2026-12-13), and where it differs:**
 - No published timetable is used. `app/raillens/timetable.py` runs 10 services (for example
@@ -128,7 +129,7 @@ M1 must happen before the final. Do M2 if M1 is verified with `make verify`. Do 
   behave as before.
 - Positions are `raillens_train_lat` and `raillens_train_lon` with labels `{rake, line, service}`,
   exported by `control`. They show on their own map panel, **Trains running now**, coloured by line.
-- Not checked in a running Grafana yet, like M1.
+- Checked in the running stack: 169 trains render and move, and `verify.py` passes.
 
 **M3 as built (2026-12-13), and where it differs:**
 - No API key yet, so the provider is `railapi-mock` (`app/raillens/livefeed.py`), a stand-in that

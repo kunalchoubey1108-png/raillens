@@ -20,7 +20,7 @@ booking success, payment drop-off and time-to-ticket.
 Needs Docker (Docker Desktop, OrbStack or Colima) and about 3 GB of free RAM.
 
 ```bash
-make up        # or: docker compose up -d --build
+make up        # or: docker compose build booking && docker compose up -d
 ```
 
 | What | Where |
@@ -66,8 +66,8 @@ flowchart LR
 Start with everything green on the dashboard, then use the chaos page.
 
 1. **Paid, but no ticket.** Click *40% fail*. Within ~15 s the reconciler counts bookings that
-   were paid with no ticket, the **Paid, no ticket** stat turns red and the `PaidButNoTicket`
-   alert fires. Click a booking ID on the chaos page to open its logs, then jump to its trace:
+   were paid with no ticket and the **Paid, no ticket** stat turns red. About 10 s later the
+   `PaidButNoTicket` alert fires. Click a booking ID on the chaos page to open its logs, then jump to its trace:
    payment OK, ticket step failed. Now pick *western* under the fail buttons: only Western line
    stations turn orange and red on the **Where commuters are failing** map, and the table next to
    it names the worst stations. Click *Off*.

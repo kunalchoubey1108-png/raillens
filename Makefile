@@ -1,7 +1,8 @@
 .PHONY: up down verify test logs
 
 up:      ## build and start everything
-	docker compose up -d --build
+	docker compose build booking  # one build: every app service shares this image
+	docker compose up -d
 	@echo "Chaos page: http://localhost:8088   Grafana: http://localhost:3300"
 
 down:    ## stop and remove containers

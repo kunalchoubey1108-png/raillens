@@ -165,7 +165,7 @@
         "view": { "id": "coords", "lat": 19.25, "lon": 73.0, "zoom": 9.3, "allLayers": true },
         "controls": { "showZoom": true, "mouseWheelZoom": false, "showAttribution": true },
         "tooltip": { "mode": "details" },
-        "basemap": { "type": "default", "name": "Basemap", "config": {} },
+        "basemap": { "type": "osm-standard", "name": "OpenStreetMap", "config": {} },
         "layers": [
           { "type": "geojson", "name": "Tracks", "config": {
               "src": "public/maps/raillens-lines.geojson",
@@ -223,7 +223,7 @@
         "view": { "id": "coords", "lat": 19.25, "lon": 73.0, "zoom": 9.3, "allLayers": true },
         "controls": { "showZoom": true, "mouseWheelZoom": false, "showAttribution": true },
         "tooltip": { "mode": "details" },
-        "basemap": { "type": "default", "name": "Basemap", "config": {} },
+        "basemap": { "type": "osm-standard", "name": "OpenStreetMap", "config": {} },
         "layers": [
           { "type": "geojson", "name": "Tracks", "config": {
               "src": "public/maps/raillens-lines.geojson",
