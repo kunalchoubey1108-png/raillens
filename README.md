@@ -1,0 +1,108 @@
+# RailLens
+
+**Tracking every Mumbai Local ticket, end to end.**
+
+Team **Trace Express**: Kunal Choubey, Aniruddh Dubey, Sneha Tiwari.
+Shortlisted for the Observability Hackathon 2026 by Grafana & Friends Mumbai,
+Track 3: *Mumbai Local Tracker: End-to-End Observability for Ticketing and Payments*.
+
+A ticket booking crosses several services before a commuter gets a QR code.
+When something breaks, the usual dashboards show CPU and memory, not
+"money was debited and no ticket was issued". RailLens follows **one booking ID**
+through every trace, log line and metric, and leads with business health:
+booking success, payment drop-off and time-to-ticket.
+
+## Run it
+
+Needs Docker (Docker Desktop, OrbStack or Colima) and about 3 GB of free RAM.
+
+```bash
+make up        # or: docker compose up -d --build
+```
+
+| What | Where |
+|---|---|
+| Chaos control page | http://localhost:8088 |
+| Grafana dashboard | http://localhost:3300 (opens on the RailLens dashboard, no login) |
+| Booking API | `POST http://localhost:8008/book` |
+| Prometheus / Tempo / Loki | :9090 / :3200 / :3100 |
+
+Traffic starts on its own at about 4 bookings per second. Give it a minute to fill the charts.
+
+```bash
+make verify    # drives every scenario and checks Prometheus, Tempo, Loki and alerts (about 5 min)
+make test      # unit tests
+```
+
+## How it works
+
+```mermaid
+flowchart LR
+  U[commuter-app<br/>load generator] --> B[booking]
+  B -->|mock UPI| P[payment]
+  B --> T[ticket<br/>QR]
+  T --> N[notification<br/>SMS]
+  C[control<br/>chaos + reconciler] -. flags .-> B & P & T
+  C -. reads ledgers .-> P & T
+  B & P & T & N & C --> O[OpenTelemetry Collector]
+  O --> Tempo[Tempo: traces]
+  O --> Prom[Prometheus: metrics + exemplars]
+  O --> Loki[Loki: logs]
+  Tempo -->|service graph + span metrics| Prom
+  Tempo & Prom & Loki --> G[Grafana]
+```
+
+- Booking creates an ID like `MUM-7F3A2C`. Every service puts it on its spans (`booking.id`) and in its log lines.
+- Grafana is pre-wired: click an exemplar dot on the latency chart to open that trace, and click
+  "Logs for this span" in the trace to see its logs. Paste a booking ID into the dashboard's
+  **Booking ID** box to filter the logs to one journey.
+- Chaos flag changes show as orange markers on every chart, so you can see cause and effect.
+
+## Demo script (about 4 minutes)
+
+Start with everything green on the dashboard, then use the chaos page.
+
+1. **Paid, but no ticket.** Click *40% fail*. Within ~15 s the reconciler counts bookings that
+   were paid with no ticket, the **Paid, no ticket** stat turns red and the `PaidButNoTicket`
+   alert fires. Click a booking ID on the chaos page to open its logs, then jump to its trace:
+   payment OK, ticket step failed. Click *Off*.
+2. **Morning peak.** Click *5×*. In **p95 latency by service**, the payment gateway queue climbs
+   first, because the UPI gateway has 4 slots. Time-to-ticket crosses the 5 s line and its alert
+   fires. Click *1×*.
+3. **Slow UPI and retries.** Click *60% slow*. Booking times out at 2 s and retries, and
+   **Duplicate charges** starts counting: commuters charged twice for one ticket. Now turn the
+   **idempotency key** fix *On*: retries are deduplicated on the booking ID and the counter stops.
+4. **Business health** is the top row throughout: bookings/min, payment success %,
+   time-to-ticket p95.
+
+Click **All clear** to reset flags and ledgers between runs.
+
+## Alerts
+
+Prometheus rules in [`prometheus/alerts.yml`](prometheus/alerts.yml), visible in Grafana under
+Alerting. Each one carries a `trace_link` that opens the matching failing traces.
+
+| Alert | Fires when |
+|---|---|
+| `PaidButNoTicket` | any booking paid more than 5 s ago has no ticket |
+| `PaymentSuccessBelow95` | payment success under 95% for 30 s |
+| `TimeToTicketP95Above5s` | p95 tap-to-ticket over 5 s for 30 s |
+
+## Repo layout
+
+```
+app/raillens/        booking, payment, ticket, notification, control, loadgen (one image)
+app/tests/           unit tests for ledgers, reconciliation, flags
+otel-collector/      Collector pipeline: traces → Tempo, metrics → Prometheus, logs → Loki
+tempo/ prometheus/   storage configs and alert rules
+grafana/             provisioned datasources and the RailLens dashboard
+scripts/verify.py    end-to-end scenario check
+docs/superpowers/    design and implementation plan
+```
+
+## Stack
+
+Grafana 11.5 · Prometheus 3.2 · Loki 3.4 · Tempo 2.7 · OpenTelemetry Collector 0.120 ·
+Python 3.12 (FastAPI, OpenTelemetry SDK) · Docker Compose.
+
+Everything is simulated: no real payments, SMS or personal data.

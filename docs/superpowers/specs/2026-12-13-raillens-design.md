@@ -80,4 +80,5 @@ Recent failed traces · Logs by booking ID (variable).
 - Metrics leave the Collector via its Prometheus exporter (scraped, with exemplars).
 - Logs go OTLP → Loki native OTLP endpoint.
 - Alerts are Prometheus rules (no Alertmanager container); Grafana shows them.
-- Ports: Grafana 3000, chaos page 8080.
+- Host ports: Grafana 3300, chaos page 8088, booking 8008 (moved off 3000/8000/8080,
+  which other dev servers on the demo laptop already use).
