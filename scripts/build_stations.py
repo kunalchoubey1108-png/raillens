@@ -99,7 +99,7 @@ def build(rows: list):
                       for s in sorted(stations, key=dist.get)]
         done = set()
         for s in stations:
-            for o in edges[s]:
+            for o in sorted(edges[s]):  # stable order, so rebuilds give the same file
                 if (o, s) not in done:
                     done.add((s, o))
                     segments.append({"type": "Feature", "properties": {"line": key},
