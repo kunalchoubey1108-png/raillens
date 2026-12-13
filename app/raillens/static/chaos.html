@@ -3,142 +3,318 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RailLens · chaos control</title>
+<title>raillens · chaos control</title>
 <style>
-  :root { --bg:#111217; --panel:#181b1f; --line:#2c3038; --text:#e6e8eb; --muted:#9aa1ab;
-          --ok:#56a64b; --bad:#e0484f; --accent:#6e9fff; }
+  :root {
+    --bg: #d3d9e4; --panel: #dde2ea; --line: #b9c0cc; --ink: #3a3f4b; --muted: #858c9a;
+    --faint: #c4cad5; --sun-a: #ff7262; --sun-b: #ee4848; --now: #ef5246; --violet: #4636f0; --ok: #3f9d6b;
+    --sans: "Inter", "Helvetica Neue", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 48px; }
-  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:24px; }
-  h1 { font-size:22px; margin:0; }
-  h1 span { color:var(--muted); font-weight:400; }
-  a { color:var(--accent); }
-  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
-  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px; }
-  h2 { font-size:15px; margin:0 0 4px; }
-  p { margin:0 0 14px; color:var(--muted); font-size:14px; }
-  .row { display:flex; flex-wrap:wrap; gap:8px; }
-  button { background:#22252b; color:var(--text); border:1px solid var(--line); border-radius:6px;
-           padding:8px 12px; font:inherit; cursor:pointer; min-height:36px; }
-  button:hover { border-color:#4a505b; }
-  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  button[aria-pressed="true"] { background:#2b3a55; border-color:var(--accent); }
-  button.danger[aria-pressed="true"] { background:#4a2326; border-color:var(--bad); }
-  button.fix[aria-pressed="true"] { background:#203a22; border-color:var(--ok); }
-  .wide { grid-column: 1 / -1; }
-  .stat { font-size:40px; font-weight:600; font-variant-numeric: tabular-nums; }
-  .stat.bad { color:var(--bad); } .stat.ok { color:var(--ok); }
-  ul { list-style:none; padding:0; margin:8px 0 0; display:flex; flex-wrap:wrap; gap:6px; }
-  li a { display:inline-block; padding:3px 8px; border:1px solid var(--line); border-radius:4px;
-         font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; text-decoration:none; }
-  .msg { min-height: 20px; color: var(--muted); font-size: 13px; margin-top: 12px; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--ink); font: 14px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  a { color: inherit; }
+
+  .frame { position: relative; max-width: 1120px; margin: 48px auto; background: var(--panel);
+           display: grid; grid-template-columns: 120px 1fr 120px; grid-template-rows: 46px 1fr; }
+
+  /* top bar */
+  .bar { grid-column: 1 / -1; display: grid; grid-template-columns: 46px 1fr 46px 120px; align-items: stretch; }
+  .bar > * { display: flex; align-items: center; justify-content: center; }
+  .cell { border-right: 1px solid var(--line); }
+  .cell-l { border-left: 1px solid var(--line); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .dot.live { background: var(--ok); } .dot.down { background: var(--now); }
+  .wordmark { font-weight: 700; font-size: 17px; color: var(--muted); letter-spacing: -0.01em; }
+  .bar a { text-decoration: none; font-size: 12px; font-weight: 600; }
+  .bar a:hover { text-decoration: underline; }
+
+  /* rails */
+  .rail { position: relative; padding: 18px 0 24px; display: flex; flex-direction: column; align-items: center; }
+  .glyphs { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 8px; font-size: 52px; line-height: 1.3;
+            color: var(--faint); font-weight: 600; user-select: none; }
+  .vert { writing-mode: vertical-rl; font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.25; }
+  .vert.up { transform: rotate(180deg); }
+  .rail .vert { margin-top: auto; margin-bottom: 28px; }
+  .round { width: 34px; height: 34px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center;
+           font-size: 17px; line-height: 1; transition: background .15s; }
+  .round:hover { background: #cfd5df; }
+  .health { width: 8px; height: 8px; border: 1px solid var(--muted); border-radius: 50%; }
+  .health.alert { background: var(--now); border-color: var(--now); }
+
+  /* centre */
+  main { padding: 44px 0 56px; display: grid; gap: 44px; align-content: start; min-width: 0; }
+  .card { display: grid; grid-template-columns: 1fr 1fr; }
+  .card > .side { border: 1px solid var(--line); }
+  .card > .side + .side { border-left: 0; }
+  .card > .plain { border: 0; }
+
+  .hero { position: relative; height: 150px; overflow: hidden; border: 1px solid var(--line); border-right: 0; }
+  .hero h1 { position: absolute; left: 22px; top: 16px; margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; }
+  .clock { position: absolute; right: 22px; top: 22px; text-align: right; font-size: 12px; font-weight: 600; line-height: 1.3; }
+  .clock span { display: block; color: var(--muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .sun { position: absolute; left: 50%; bottom: -68px; width: 136px; height: 136px; margin-left: -68px; border-radius: 50%;
+         background: radial-gradient(circle at 50% 30%, var(--sun-a), var(--sun-b)); }
+  .shade { height: 12px; background: linear-gradient(#aeb6c4, rgba(221,226,234,0)); opacity: .55; }
+  .blurb { padding: 18px 22px 0; max-width: 300px; font-size: 12px; color: var(--muted); }
+  .blurb p { margin: 0 0 10px; }
+
+  .head { height: 44px; display: grid; place-items: center; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 13px; }
+  .row { display: grid; grid-template-columns: 64px 1fr 56px; min-height: 76px; }
+  .row + .row { border-top: 1px solid transparent; }
+  .when { display: flex; flex-direction: column; justify-content: center; padding-left: 22px; font-weight: 600; font-size: 13px; line-height: 1.25; }
+  .when small { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .when .now { writing-mode: vertical-rl; transform: rotate(180deg); color: var(--now); font-size: 11px; letter-spacing: .02em; }
+  .what { padding: 14px 8px 14px 0; display: flex; flex-direction: column; justify-content: center; }
+  .what strong { font-size: 13px; }
+  .what > span { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+  .levels { display: flex; gap: 12px; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .levels button { padding: 2px 0; border-bottom: 1px solid transparent; }
+  .levels button:hover { color: var(--ink); }
+  .levels button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .play { display: grid; place-items: center; border-left: 1px solid transparent; }
+  .play svg { width: 13px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.4; }
+  .play:hover svg { stroke: var(--ink); }
+  .row.on .play { background: #d4d9e2; border-left-color: var(--line); border-bottom: 1px solid var(--line); }
+  .row.on .play svg { fill: var(--violet); stroke: var(--violet); }
+
+  /* lower card */
+  .ledger { padding: 22px 22px 26px 68px; }
+  .ledger h2, .pack h2 { margin: 0; font-size: 13px; font-weight: 600; }
+  .count { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .count.bad { color: var(--now); }
+  .ledger .sub { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .ids { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+  .ids a { text-decoration: none; display: block; font-weight: 600; font-size: 13px; }
+  .ids a span { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
+  .ids a:hover { text-decoration: underline; }
+  .empty { color: var(--muted); font-size: 12px; margin-top: 18px; }
+
+  .pack { display: grid; grid-template-columns: 1fr 46px 46px 46px; border-bottom: 1px solid var(--line); }
+  .pack > div:first-child { padding: 12px 22px; }
+  .pack .price { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .step { display: grid; place-items: center; border-left: 1px solid var(--line); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  button.step { font-size: 20px; font-weight: 300; }
+  button.step:hover { background: #d4d9e2; }
+  button.step:disabled { color: var(--faint); cursor: default; background: none; }
+  .perks { list-style: none; margin: 0; padding: 14px 22px 4px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .perks li::before { content: "+"; color: var(--ink); margin-right: 8px; }
+  .fix { margin: 14px 22px 22px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .fix strong { font-size: 13px; } .fix span { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .switch { width: 44px; height: 24px; border: 1px solid var(--ink); border-radius: 12px; position: relative; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
+  .switch[aria-checked="true"] { background: var(--violet); border-color: var(--violet); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); background: #fff; }
+
+  .msg { min-height: 18px; font-size: 12px; color: var(--muted); padding-left: 2px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 860px) {
+    .frame { grid-template-columns: 1fr; margin: 0; }
+    .rail { display: none; }
+    /* keep the all-clear button on phones; the decorative rail text goes */
+    .rail:first-of-type { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 16px 16px 0; }
+    .rail:first-of-type .glyphs, .rail:first-of-type .vert { display: none; }
+    .rail:first-of-type::after { content: "all clear"; font-size: 12px; font-weight: 600; color: var(--muted); }
+    main { padding: 24px 16px 40px; }
+    .card { grid-template-columns: 1fr; }
+    .card > .side + .side { border-left: 1px solid var(--line); border-top: 0; }
+    .hero { border-right: 1px solid var(--line); }
+    .ledger { padding-left: 22px; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>RailLens <span>· chaos control</span></h1>
-    <a id="dash" href="http://localhost:3300/d/raillens/raillens">Open Grafana dashboard</a>
+<div class="frame">
+  <header class="bar">
+    <div class="cell" title="Connection to the control service"><span id="conn" class="dot" role="img" aria-label="connecting"></span></div>
+    <div class="wordmark">raillens.</div>
+    <div class="cell cell-l"><a id="dash-icon" href="http://localhost:3300/d/raillens/raillens" aria-label="Open the Grafana dashboard">↗</a></div>
+    <div><a id="dash" href="http://localhost:3300/d/raillens/raillens">grafana</a></div>
   </header>
 
-  <div class="grid">
-    <section>
-      <h2>1 · Paid, but no ticket</h2>
-      <p>The QR ticket service fails after the commuter's money is taken.</p>
-      <div class="row" data-flag="ticket_failure_rate">
-        <button data-value="0">Off</button>
-        <button class="danger" data-value="0.1">10% fail</button>
-        <button class="danger" data-value="0.4">40% fail</button>
+  <aside class="rail">
+    <div class="glyphs" aria-hidden="true"><span>मुं</span><span>बई</span></div>
+    <div class="vert up" aria-hidden="true">trace express<br>track 3</div>
+    <button id="reset-x" class="round" aria-label="All clear: reset every scenario and the ledgers" title="All clear">×</button>
+  </aside>
+
+  <main>
+    <section class="card" aria-label="Failure scenarios">
+      <div>
+        <div class="hero">
+          <h1>mumbai local</h1>
+          <div class="clock">live<span id="clock">--:--</span></div>
+          <div class="sun" aria-hidden="true"></div>
+        </div>
+        <div class="shade" aria-hidden="true"></div>
+        <div class="blurb">
+          <p>RailLens follows one booking ID from tap to QR ticket, across every trace, log line and metric.</p>
+          <p>Start a scenario here and watch it land on the Grafana dashboard. Changes reach the services within a second.</p>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="head">chaos schedule</div>
+
+        <div class="row" data-scenario="ticket">
+          <div class="when"></div>
+          <div class="what">
+            <strong>paid, no ticket</strong>
+            <span>qr service fails after payment</span>
+            <div class="levels" data-flag="ticket_failure_rate">
+              <button data-value="0.1">10% fail</button><button data-value="0.4">40% fail</button>
+            </div>
+          </div>
+          <button class="play" aria-label="Start paid, no ticket"><svg viewBox="0 0 13 14"><path d="M1 1l11 6-11 6z"/></svg></button>
+        </div>
+
+        <div class="row" data-scenario="peak">
+          <div class="when"></div>
+          <div class="what">
+            <strong>morning peak</strong>
+            <span>8—10 am rush on the line</span>
+            <div class="levels" data-flag="traffic_multiplier">
+              <button data-value="3">3× traffic</button><button data-value="5">5× traffic</button>
+            </div>
+          </div>
+          <button class="play" aria-label="Start morning peak"><svg viewBox="0 0 13 14"><path d="M1 1l11 6-11 6z"/></svg></button>
+        </div>
+
+        <div class="row" data-scenario="upi">
+          <div class="when"></div>
+          <div class="what">
+            <strong>slow upi gateway</strong>
+            <span>3 s calls, 2 s timeout, retries</span>
+            <div class="levels" data-flag="upi_slow_rate">
+              <button data-value="0.3">30% slow</button><button data-value="0.6">60% slow</button>
+            </div>
+          </div>
+          <button class="play" aria-label="Start slow upi gateway"><svg viewBox="0 0 13 14"><path d="M1 1l11 6-11 6z"/></svg></button>
+        </div>
       </div>
     </section>
 
-    <section>
-      <h2>2 · Morning peak, 8–10 AM</h2>
-      <p>Multiply commuter traffic. Watch which service saturates first.</p>
-      <div class="row" data-flag="traffic_multiplier">
-        <button data-value="1">1×</button>
-        <button class="danger" data-value="2">2×</button>
-        <button class="danger" data-value="3">3×</button>
-        <button class="danger" data-value="5">5×</button>
+    <section class="card" aria-label="Reconciliation and fixes">
+      <div class="side plain ledger">
+        <h2>paid, no ticket</h2>
+        <div id="count" class="count" aria-live="polite">0</div>
+        <div class="sub">bookings in the last 5 min, found by reconciliation</div>
+        <ul id="ids" class="ids"></ul>
+        <div id="empty" class="empty">No commuter is waiting on a ticket.</div>
+      </div>
+
+      <div class="side">
+        <div class="pack">
+          <div><h2>traffic</h2><div class="price">commuters × base rate</div></div>
+          <button class="step" id="minus" aria-label="Less traffic">−</button>
+          <div class="step" id="mult" aria-live="polite">1×</div>
+          <button class="step" id="plus" aria-label="More traffic">+</button>
+        </div>
+        <ul class="perks">
+          <li>payment gateway has 4 slots, so it queues first</li>
+          <li>time-to-ticket p95 crosses the 5 s alert line</li>
+          <li>see "p95 latency by service" in grafana</li>
+        </ul>
+        <div class="fix">
+          <div><strong>idempotency key</strong><span>retries dedupe on booking ID, no double charge</span></div>
+          <button id="idem" class="switch" role="switch" aria-checked="false" aria-label="Idempotency key fix"></button>
+        </div>
       </div>
     </section>
 
-    <section>
-      <h2>3 · Slow UPI gateway</h2>
-      <p>UPI takes 3 s, booking times out at 2 s and retries. Retries can charge twice.</p>
-      <div class="row" data-flag="upi_slow_rate">
-        <button data-value="0">Off</button>
-        <button class="danger" data-value="0.3">30% slow</button>
-        <button class="danger" data-value="0.6">60% slow</button>
-      </div>
-    </section>
+    <div id="msg" class="msg" role="status"></div>
+  </main>
 
-    <section>
-      <h2>The fix · idempotency key</h2>
-      <p>Payment dedupes retries on the booking ID, so a retry never charges again.</p>
-      <div class="row" data-flag="idempotency">
-        <button data-value="false">Off</button>
-        <button class="fix" data-value="true">On</button>
-      </div>
-    </section>
+  <aside class="rail" aria-hidden="true">
+    <div class="vert" style="margin-top:auto">observability hackathon 2026<br>grafana &amp; friends mumbai</div>
+    <div id="health" class="health" title="Any scenario running"></div>
+  </aside>
+</div>
 
-    <section class="wide">
-      <h2>Reconciliation · paid without ticket (last 5 min)</h2>
-      <div id="count" class="stat ok" aria-live="polite">0</div>
-      <ul id="missing"></ul>
-      <div class="row" style="margin-top:16px">
-        <button id="reset">All clear: reset flags and ledgers</button>
-      </div>
-      <div id="msg" class="msg" role="status"></div>
-    </section>
-  </div>
-</main>
 <script>
-  let grafana = "http://localhost:3300";
-  const msg = document.getElementById("msg");
+  // Scenario rows: which flag they drive, the value "start" uses, the "off" value, and labels.
+  const SCENARIOS = {
+    ticket: { flag: "ticket_failure_rate", start: 0.4, off: 0, n: "01", label: v => `${Math.round(v * 100)}% fail` },
+    peak:   { flag: "traffic_multiplier",  start: 3,   off: 1, n: "02", label: v => `${v}× traffic` },
+    upi:    { flag: "upi_slow_rate",       start: 0.6, off: 0, n: "03", label: v => `${Math.round(v * 100)}% slow` },
+  };
+  let grafana = "http://localhost:3300", flags = null;
+  const $ = id => document.getElementById(id);
+  const dash = (q = "") => `${grafana}/d/raillens/raillens?from=now-15m&to=now${q}`;
 
   function render(s) {
-    grafana = s.grafana;
-    document.getElementById("dash").href = `${grafana}/d/raillens/raillens?from=now-15m&to=now`;
-    for (const group of document.querySelectorAll("[data-flag]")) {
-      const current = String(s.flags[group.dataset.flag]);
-      for (const b of group.querySelectorAll("button")) {
-        b.setAttribute("aria-pressed", String(b.dataset.value === current));
-      }
+    grafana = s.grafana; flags = s.flags;
+    $("dash").href = $("dash-icon").href = dash();
+    let anyOn = false;
+    for (const row of document.querySelectorAll("[data-scenario]")) {
+      const sc = SCENARIOS[row.dataset.scenario], v = flags[sc.flag], on = v !== sc.off;
+      anyOn ||= on;
+      row.classList.toggle("on", on);
+      row.querySelector(".when").innerHTML = on ? `<span class="now">now</span>` : `${sc.n}<small>off</small>`;
+      const play = row.querySelector(".play");
+      const name = row.querySelector("strong").textContent;
+      play.setAttribute("aria-pressed", String(on));
+      play.setAttribute("aria-label", `${on ? "Stop" : "Start"} ${name}`);
+      for (const b of row.querySelectorAll(".levels button")) b.setAttribute("aria-pressed", String(on && Number(b.dataset.value) === v));
     }
-    const count = document.getElementById("count");
-    count.textContent = s.paid_without_ticket;
-    count.className = "stat " + (s.paid_without_ticket ? "bad" : "ok");
-    document.getElementById("missing").innerHTML = s.missing.map(id =>
-      `<li><a href="${grafana}/d/raillens/raillens?var-booking_id=${id}&from=now-15m&to=now">${id}</a></li>`).join("");
+    anyOn ||= flags.idempotency;
+    $("mult").textContent = `${flags.traffic_multiplier}×`;
+    $("minus").disabled = flags.traffic_multiplier <= 1;
+    $("plus").disabled = flags.traffic_multiplier >= 5;
+    $("idem").setAttribute("aria-checked", String(flags.idempotency));
+    $("health").classList.toggle("alert", anyOn || s.paid_without_ticket > 0);
+
+    $("count").textContent = s.paid_without_ticket;
+    $("count").classList.toggle("bad", s.paid_without_ticket > 0);
+    $("empty").hidden = s.missing.length > 0;
+    $("ids").innerHTML = s.missing.slice(-6).reverse().map(id =>
+      `<li><a href="${dash(`&var-booking_id=${id}`)}">${id}<span>open journey in grafana</span></a></li>`).join("");
+  }
+
+  function setConn(ok) {
+    $("conn").className = "dot " + (ok ? "live" : "down");
+    $("conn").setAttribute("aria-label", ok ? "connected" : "control service not reachable");
   }
 
   async function refresh() {
-    try { render(await (await fetch("/status")).json()); }
-    catch { msg.textContent = "Control service not reachable."; }
+    try { render(await (await fetch("/status")).json()); setConn(true); }
+    catch { setConn(false); $("msg").textContent = "Control service not reachable."; }
   }
 
-  async function post(url, body) {
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
-                                 body: body ? JSON.stringify(body) : undefined });
-    if (!r.ok) { msg.textContent = `Request failed (${r.status}).`; return; }
-    msg.textContent = "Applied. Services pick it up within a second.";
+  async function post(url, body, note) {
+    try {
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+                                   body: body ? JSON.stringify(body) : undefined });
+      $("msg").textContent = r.ok ? note : `Request failed (${r.status}).`;
+    } catch { $("msg").textContent = "Control service not reachable."; }
     refresh();
   }
 
-  for (const group of document.querySelectorAll("[data-flag]")) {
-    group.addEventListener("click", e => {
+  for (const row of document.querySelectorAll("[data-scenario]")) {
+    const sc = SCENARIOS[row.dataset.scenario];
+    row.querySelector(".play").addEventListener("click", () => {
+      if (!flags) return;
+      const on = flags[sc.flag] !== sc.off;
+      post("/flags", { [sc.flag]: on ? sc.off : sc.start },
+           on ? `Stopped: ${row.querySelector("strong").textContent}.` : `Started: ${sc.label(sc.start)}.`);
+    });
+    row.querySelector(".levels").addEventListener("click", e => {
       const b = e.target.closest("button");
-      if (!b) return;
-      const raw = b.dataset.value;
-      const value = raw === "true" ? true : raw === "false" ? false : Number(raw);
-      post("/flags", { [group.dataset.flag]: value });
+      if (b) post("/flags", { [sc.flag]: Number(b.dataset.value) }, `Set to ${b.textContent}.`);
     });
   }
-  document.getElementById("reset").addEventListener("click", () => post("/reset"));
-  refresh();
-  setInterval(refresh, 2000);
+  $("minus").addEventListener("click", () => flags && post("/flags", { traffic_multiplier: flags.traffic_multiplier - 1 }, "Traffic lowered."));
+  $("plus").addEventListener("click", () => flags && post("/flags", { traffic_multiplier: flags.traffic_multiplier + 1 }, "Traffic raised."));
+  $("idem").addEventListener("click", () => flags && post("/flags", { idempotency: !flags.idempotency },
+    flags.idempotency ? "Idempotency key off: retries can charge twice." : "Idempotency key on: retries are deduplicated."));
+  $("reset-x").addEventListener("click", () => post("/reset", null, "All clear. Flags and ledgers reset."));
+
+  const tick = () => { $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }); };
+  tick(); setInterval(tick, 10000);
+  refresh(); setInterval(refresh, 2000);
 </script>
 </body>
 </html>
