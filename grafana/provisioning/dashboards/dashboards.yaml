@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: raillens
+    folder: RailLens
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

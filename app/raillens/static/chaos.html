@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RailLens · chaos control</title>
+<style>
+  :root { --bg:#111217; --panel:#181b1f; --line:#2c3038; --text:#e6e8eb; --muted:#9aa1ab;
+          --ok:#56a64b; --bad:#e0484f; --accent:#6e9fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 48px; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:24px; }
+  h1 { font-size:22px; margin:0; }
+  h1 span { color:var(--muted); font-weight:400; }
+  a { color:var(--accent); }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px; }
+  h2 { font-size:15px; margin:0 0 4px; }
+  p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; }
+  button { background:#22252b; color:var(--text); border:1px solid var(--line); border-radius:6px;
+           padding:8px 12px; font:inherit; cursor:pointer; min-height:36px; }
+  button:hover { border-color:#4a505b; }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  button[aria-pressed="true"] { background:#2b3a55; border-color:var(--accent); }
+  button.danger[aria-pressed="true"] { background:#4a2326; border-color:var(--bad); }
+  button.fix[aria-pressed="true"] { background:#203a22; border-color:var(--ok); }
+  .wide { grid-column: 1 / -1; }
+  .stat { font-size:40px; font-weight:600; font-variant-numeric: tabular-nums; }
+  .stat.bad { color:var(--bad); } .stat.ok { color:var(--ok); }
+  ul { list-style:none; padding:0; margin:8px 0 0; display:flex; flex-wrap:wrap; gap:6px; }
+  li a { display:inline-block; padding:3px 8px; border:1px solid var(--line); border-radius:4px;
+         font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; text-decoration:none; }
+  .msg { min-height: 20px; color: var(--muted); font-size: 13px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>RailLens <span>· chaos control</span></h1>
+    <a id="dash" href="http://localhost:3300/d/raillens/raillens">Open Grafana dashboard</a>
+  </header>
+
+  <div class="grid">
+    <section>
+      <h2>1 · Paid, but no ticket</h2>
+      <p>The QR ticket service fails after the commuter's money is taken.</p>
+      <div class="row" data-flag="ticket_failure_rate">
+        <button data-value="0">Off</button>
+        <button class="danger" data-value="0.1">10% fail</button>
+        <button class="danger" data-value="0.4">40% fail</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>2 · Morning peak, 8–10 AM</h2>
+      <p>Multiply commuter traffic. Watch which service saturates first.</p>
+      <div class="row" data-flag="traffic_multiplier">
+        <button data-value="1">1×</button>
+        <button class="danger" data-value="2">2×</button>
+        <button class="danger" data-value="3">3×</button>
+        <button class="danger" data-value="5">5×</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>3 · Slow UPI gateway</h2>
+      <p>UPI takes 3 s, booking times out at 2 s and retries. Retries can charge twice.</p>
+      <div class="row" data-flag="upi_slow_rate">
+        <button data-value="0">Off</button>
+        <button class="danger" data-value="0.3">30% slow</button>
+        <button class="danger" data-value="0.6">60% slow</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>The fix · idempotency key</h2>
+      <p>Payment dedupes retries on the booking ID, so a retry never charges again.</p>
+      <div class="row" data-flag="idempotency">
+        <button data-value="false">Off</button>
+        <button class="fix" data-value="true">On</button>
+      </div>
+    </section>
+
+    <section class="wide">
+      <h2>Reconciliation · paid without ticket (last 5 min)</h2>
+      <div id="count" class="stat ok" aria-live="polite">0</div>
+      <ul id="missing"></ul>
+      <div class="row" style="margin-top:16px">
+        <button id="reset">All clear: reset flags and ledgers</button>
+      </div>
+      <div id="msg" class="msg" role="status"></div>
+    </section>
+  </div>
+</main>
+<script>
+  let grafana = "http://localhost:3300";
+  const msg = document.getElementById("msg");
+
+  function render(s) {
+    grafana = s.grafana;
+    document.getElementById("dash").href = `${grafana}/d/raillens/raillens?from=now-15m&to=now`;
+    for (const group of document.querySelectorAll("[data-flag]")) {
+      const current = String(s.flags[group.dataset.flag]);
+      for (const b of group.querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(b.dataset.value === current));
+      }
+    }
+    const count = document.getElementById("count");
+    count.textContent = s.paid_without_ticket;
+    count.className = "stat " + (s.paid_without_ticket ? "bad" : "ok");
+    document.getElementById("missing").innerHTML = s.missing.map(id =>
+      `<li><a href="${grafana}/d/raillens/raillens?var-booking_id=${id}&from=now-15m&to=now">${id}</a></li>`).join("");
+  }
+
+  async function refresh() {
+    try { render(await (await fetch("/status")).json()); }
+    catch { msg.textContent = "Control service not reachable."; }
+  }
+
+  async function post(url, body) {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+                                 body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) { msg.textContent = `Request failed (${r.status}).`; return; }
+    msg.textContent = "Applied. Services pick it up within a second.";
+    refresh();
+  }
+
+  for (const group of document.querySelectorAll("[data-flag]")) {
+    group.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const raw = b.dataset.value;
+      const value = raw === "true" ? true : raw === "false" ? false : Number(raw);
+      post("/flags", { [group.dataset.flag]: value });
+    });
+  }
+  document.getElementById("reset").addEventListener("click", () => post("/reset"));
+  refresh();
+  setInterval(refresh, 2000);
+</script>
+</body>
+</html>
