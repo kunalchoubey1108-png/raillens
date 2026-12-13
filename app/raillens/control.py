@@ -13,6 +13,7 @@ from opentelemetry.metrics import Observation
 from . import telemetry
 from .logic import DEFAULT_FLAGS, STATION_INFO, clamp_flags, reconcile
 from .telemetry import bid
+from .timetable import positions
 
 tracer, meter, log = telemetry.setup("control")
 PAYMENT_URL = os.getenv("PAYMENT_URL", "http://localhost:8001")
@@ -35,6 +36,24 @@ meter.create_observable_gauge(
     "raillens_station_info",
     callbacks=[lambda _options: [Observation(1, labels) for labels in _STATION_LABELS]],
     description="Station coordinates per line (value is always 1)")
+
+_trains = {"at": None, "list": []}
+
+
+def _train_axis(axis: str):
+    def observe(_options):
+        now = int(time.time())
+        if _trains["at"] != now:  # lat and lon come from the same moment
+            _trains.update(at=now, list=positions(now))
+        return [Observation(t[axis], {"rake": t["rake"], "line": t["line"], "service": t["service"]})
+                for t in _trains["list"]]
+    return observe
+
+
+meter.create_observable_gauge("raillens_train_lat", callbacks=[_train_axis("lat")],
+                              description="Simulated train position: latitude per rake")
+meter.create_observable_gauge("raillens_train_lon", callbacks=[_train_axis("lon")],
+                              description="Simulated train position: longitude per rake")
 
 
 async def reconcile_once() -> None:

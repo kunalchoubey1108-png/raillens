@@ -1,13 +1,15 @@
-"""Commuter traffic: Poisson arrivals at BASE_RPS × the chaos traffic multiplier."""
+"""Commuter traffic: Poisson arrivals at BASE_RPS × Mumbai rush hour × the chaos traffic multiplier."""
 import asyncio
 import os
 import random
+import time
 
 import httpx
 
 from . import telemetry
 from .flags import FlagsClient
 from .logic import STATIONS, UPI_APPS, station_weight
+from .timetable import rush_factor
 
 tracer, meter, log = telemetry.setup("commuter-app")
 BOOKING_URL = os.getenv("BOOKING_URL", "http://localhost:8000")
@@ -40,7 +42,8 @@ async def main() -> None:
         task = asyncio.create_task(one_commuter())
         in_flight.add(task)
         task.add_done_callback(in_flight.discard)
-        await asyncio.sleep(random.expovariate(BASE_RPS * flags.current["traffic_multiplier"]))
+        rate = BASE_RPS * rush_factor(time.time()) * flags.current["traffic_multiplier"]
+        await asyncio.sleep(random.expovariate(rate))
 
 
 if __name__ == "__main__":

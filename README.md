@@ -79,6 +79,9 @@ Start with everything green on the dashboard, then use the chaos page.
    **idempotency key** fix *On*: retries are deduplicated on the booking ID and the counter stops.
 4. **Business health** is the top row throughout: bookings/min, payment success %,
    time-to-ticket p95.
+5. **Trains and the real rush.** **Trains running now** shows 169 simulated rakes moving between
+   termini. Commuter traffic follows Mumbai time: it doubles from 8:30 to 10:30 AM IST and runs
+   1.6× from 6 to 8:30 PM. Outside those hours, *3×* or *5×* on the chaos page stands in for the rush.
 
 Click **All clear** to reset flags and ledgers between runs.
 
@@ -98,7 +101,7 @@ Alerting. Each one carries a `trace_link` that opens the matching failing traces
 ```
 app/raillens/        booking, payment, ticket, notification, control, loadgen (one image)
 app/raillens/data/   123 real stations on the Western, Central and Harbour lines (Wikidata, CC0)
-app/tests/           unit tests for ledgers, reconciliation, flags, stations and fares
+app/tests/           unit tests for ledgers, reconciliation, flags, stations, fares and trains
 grafana/geo/         track lines for the map, served by Grafana as a GeoJSON layer
 otel-collector/      Collector pipeline: traces → Tempo, metrics → Prometheus, logs → Loki
 tempo/ prometheus/   storage configs and alert rules
@@ -111,8 +114,9 @@ docs/superpowers/    design and implementation plan
 ## Roadmap
 
 The real station map (M1) is in: bookings use the 123 real stations, fares grow with distance,
-and every booking metric carries its line and source station. Timetable-driven trains (M2) and a
-monitored live-data overlay (M3) are planned in
+and every booking metric carries its line and source station. Simulated trains and rush-hour
+traffic (M2) are in too: trains run on standard gaps between trains, not the published timetable.
+A monitored live-data overlay (M3) is planned in
 [`docs/superpowers/specs/2026-12-13-railway-data-and-maps.md`](docs/superpowers/specs/2026-12-13-railway-data-and-maps.md).
 Short version: there is no official public API for live Mumbai Local positions, so the plan uses
 open map and timetable data first and treats any live feed as an optional, monitored dependency.

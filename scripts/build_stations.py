@@ -94,7 +94,9 @@ def build(rows: list):
         missing = sorted(stations[s]["name"] for s in stations if s not in dist)
         if missing:
             raise SystemExit(f"{key}: stations not connected to {terminus}: {missing}")
-        lines[key] = [{**stations[s], "km": round(dist[s], 2)} for s in sorted(stations, key=dist.get)]
+        lines[key] = [{**stations[s], "km": round(dist[s], 2),
+                       "adjacent": sorted(stations[o]["name"] for o in edges[s])}
+                      for s in sorted(stations, key=dist.get)]
         done = set()
         for s in stations:
             for o in edges[s]:

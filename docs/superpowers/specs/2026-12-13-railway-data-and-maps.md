@@ -118,6 +118,18 @@ M1 must happen before the final. Do M2 if M1 is verified with `make verify`. Do 
   still draw.
 - The Geomap panel and the GeoJSON layer are not yet checked in a running Grafana (Docker pending).
 
+**M2 as built (2026-12-13), and where it differs:**
+- No published timetable is used. `app/raillens/timetable.py` runs 10 services (for example
+  Churchgate–Virar every 6 min, CSMT–Kasara every 30 min). Each one shuttles a fixed set of rakes
+  out and back along its route at 32 km/h average, with a 4 min turnaround: 169 rakes in all.
+  Routes follow the station neighbours now stored in `stations.json`.
+- Frequency is the same all day. Only commuter demand follows the clock: ×2 from 8:30 to 10:30 AM
+  IST, ×1.6 from 6 to 8:30 PM, ramping in and out, and never below ×1, so demos at other hours
+  behave as before.
+- Positions are `raillens_train_lat` and `raillens_train_lon` with labels `{rake, line, service}`,
+  exported by `control`. They show on their own map panel, **Trains running now**, coloured by line.
+- Not checked in a running Grafana yet, like M1.
+
 ## Risks
 - **Licences:** OSM data must show attribution on the map. Check the BMC KML licence before committing it.
 - **Stale community data:** check stations against a current list, because the 2015–2019 sets will miss newer stations.

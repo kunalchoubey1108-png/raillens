@@ -73,6 +73,10 @@ def main():
     wait_for("123 stations exported with coordinates", lambda: prom("count(raillens_station_info)") == 123 and 123)
     wait_for("bookings labelled by station", lambda: prom("count(sum by (line, src_station) (raillens_bookings_total))"))
     wait_for("Grafana serves the track GeoJSON", lambda: len(http(f"{GRAFANA}/public/maps/raillens-lines.geojson")["features"]))
+    wait_for("every train has a latitude and a longitude", lambda: (
+        prom("count(raillens_train_lat)") == prom("count(raillens_train_lon)") and prom("count(raillens_train_lat)")))
+    wait_for("trains are moving", lambda: (prom("count(changes(raillens_train_lat[1m]) > 0)") or 0) > 50
+             and prom("count(changes(raillens_train_lat[1m]) > 0)"))
 
     print("Scenario 1: paid, no ticket")
     flags(ticket_failure_rate=0.4)

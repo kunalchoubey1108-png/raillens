@@ -10,259 +10,407 @@
     "lat": 18.93489,
     "lon": 72.82716,
     "qid": "Q5118143",
-    "km": 0.0
+    "km": 0.0,
+    "adjacent": [
+     "Marine Lines"
+    ]
    },
    {
     "name": "Marine Lines",
     "lat": 18.94605,
     "lon": 72.82353,
     "qid": "Q6764160",
-    "km": 1.3
+    "km": 1.3,
+    "adjacent": [
+     "Charni Road",
+     "Churchgate"
+    ]
    },
    {
     "name": "Charni Road",
     "lat": 18.95156,
     "lon": 72.81863,
     "qid": "Q5121186",
-    "km": 2.1
+    "km": 2.1,
+    "adjacent": [
+     "Grant Road",
+     "Marine Lines"
+    ]
    },
    {
     "name": "Grant Road",
     "lat": 18.9634,
     "lon": 72.8161,
     "qid": "Q5226483",
-    "km": 3.44
+    "km": 3.44,
+    "adjacent": [
+     "Charni Road",
+     "Mumbai Central"
+    ]
    },
    {
     "name": "Mumbai Central",
     "lat": 18.97067,
     "lon": 72.81938,
     "qid": "Q3539796",
-    "km": 4.32
+    "km": 4.32,
+    "adjacent": [
+     "Grant Road",
+     "Mahalaxmi"
+    ]
    },
    {
     "name": "Mahalaxmi",
     "lat": 18.9821,
     "lon": 72.82391,
     "qid": "Q6732924",
-    "km": 5.68
+    "km": 5.68,
+    "adjacent": [
+     "Lower Parel",
+     "Mumbai Central"
+    ]
    },
    {
     "name": "Lower Parel",
     "lat": 18.99621,
     "lon": 72.83058,
     "qid": "Q6693696",
-    "km": 7.4
+    "km": 7.4,
+    "adjacent": [
+     "Mahalaxmi",
+     "Prabhadevi"
+    ]
    },
    {
     "name": "Prabhadevi",
     "lat": 19.00694,
     "lon": 72.83543,
     "qid": "Q5367292",
-    "km": 8.69
+    "km": 8.69,
+    "adjacent": [
+     "Dadar",
+     "Lower Parel"
+    ]
    },
    {
     "name": "Dadar",
     "lat": 19.01834,
     "lon": 72.84321,
     "qid": "Q5207922",
-    "km": 10.2
+    "km": 10.2,
+    "adjacent": [
+     "Matunga Road",
+     "Prabhadevi"
+    ]
    },
    {
     "name": "Matunga Road",
     "lat": 19.02861,
     "lon": 72.84714,
     "qid": "Q6791976",
-    "km": 11.42
+    "km": 11.42,
+    "adjacent": [
+     "Dadar",
+     "Mahim Junction"
+    ]
    },
    {
     "name": "Mahim Junction",
     "lat": 19.04055,
     "lon": 72.84688,
     "qid": "Q6734003",
-    "km": 12.75
+    "km": 12.75,
+    "adjacent": [
+     "Bandra",
+     "Matunga Road"
+    ]
    },
    {
     "name": "Bandra",
     "lat": 19.05445,
     "lon": 72.84045,
     "qid": "Q4854695",
-    "km": 14.43
+    "km": 14.43,
+    "adjacent": [
+     "Khar Road",
+     "Mahim Junction"
+    ]
    },
    {
     "name": "Khar Road",
     "lat": 19.06917,
     "lon": 72.84008,
     "qid": "Q372596",
-    "km": 16.07
+    "km": 16.07,
+    "adjacent": [
+     "Bandra",
+     "Santacruz"
+    ]
    },
    {
     "name": "Santacruz",
     "lat": 19.08202,
     "lon": 72.84134,
     "qid": "Q7420001",
-    "km": 17.5
+    "km": 17.5,
+    "adjacent": [
+     "Khar Road",
+     "Vile Parle"
+    ]
    },
    {
     "name": "Vile Parle",
     "lat": 19.09927,
     "lon": 72.84363,
     "qid": "Q7930143",
-    "km": 19.44
+    "km": 19.44,
+    "adjacent": [
+     "Andheri",
+     "Santacruz"
+    ]
    },
    {
     "name": "Andheri",
     "lat": 19.11917,
     "lon": 72.84694,
     "qid": "Q4754334",
-    "km": 21.68
+    "km": 21.68,
+    "adjacent": [
+     "Jogeshwari",
+     "Vile Parle"
+    ]
    },
    {
     "name": "Jogeshwari",
     "lat": 19.13655,
     "lon": 72.84907,
     "qid": "Q6214732",
-    "km": 23.62
+    "km": 23.62,
+    "adjacent": [
+     "Andheri",
+     "Goregaon",
+     "Ram Mandir"
+    ]
    },
    {
     "name": "Ram Mandir",
     "lat": 19.15101,
     "lon": 72.85014,
     "qid": "Q18129030",
-    "km": 25.23
+    "km": 25.23,
+    "adjacent": [
+     "Goregaon",
+     "Jogeshwari"
+    ]
    },
    {
     "name": "Goregaon",
     "lat": 19.16445,
     "lon": 72.84939,
     "qid": "Q5586150",
-    "km": 26.73
+    "km": 26.73,
+    "adjacent": [
+     "Jogeshwari",
+     "Malad",
+     "Ram Mandir"
+    ]
    },
    {
     "name": "Malad",
     "lat": 19.18709,
     "lon": 72.84917,
     "qid": "Q6740940",
-    "km": 29.24
+    "km": 29.24,
+    "adjacent": [
+     "Goregaon",
+     "Kandivali"
+    ]
    },
    {
     "name": "Kandivali",
     "lat": 19.20455,
     "lon": 72.8521,
     "qid": "Q6361555",
-    "km": 31.21
+    "km": 31.21,
+    "adjacent": [
+     "Borivali",
+     "Malad"
+    ]
    },
    {
     "name": "Borivali",
     "lat": 19.22874,
     "lon": 72.85641,
     "qid": "Q4945508",
-    "km": 33.94
+    "km": 33.94,
+    "adjacent": [
+     "Dahisar",
+     "Kandivali"
+    ]
    },
    {
     "name": "Dahisar",
     "lat": 19.25017,
     "lon": 72.85959,
     "qid": "Q5208848",
-    "km": 36.34
+    "km": 36.34,
+    "adjacent": [
+     "Borivali",
+     "Mira Road"
+    ]
    },
    {
     "name": "Mira Road",
     "lat": 19.2803,
     "lon": 72.85607,
     "qid": "Q6872241",
-    "km": 39.71
+    "km": 39.71,
+    "adjacent": [
+     "Bhayandar",
+     "Dahisar"
+    ]
    },
    {
     "name": "Bhayandar",
     "lat": 19.31177,
     "lon": 72.85304,
     "qid": "Q4901614",
-    "km": 43.23
+    "km": 43.23,
+    "adjacent": [
+     "Mira Road",
+     "Naigaon"
+    ]
    },
    {
     "name": "Naigaon",
     "lat": 19.35087,
     "lon": 72.84595,
     "qid": "Q6959544",
-    "km": 47.64
+    "km": 47.64,
+    "adjacent": [
+     "Bhayandar",
+     "Vasai Road"
+    ]
    },
    {
     "name": "Vasai Road",
     "lat": 19.38245,
     "lon": 72.83222,
     "qid": "Q7916309",
-    "km": 51.43
+    "km": 51.43,
+    "adjacent": [
+     "Naigaon",
+     "Nalla Sopara"
+    ]
    },
    {
     "name": "Nalla Sopara",
     "lat": 19.41824,
     "lon": 72.81946,
     "qid": "Q6960775",
-    "km": 55.63
+    "km": 55.63,
+    "adjacent": [
+     "Vasai Road",
+     "Virar"
+    ]
    },
    {
     "name": "Virar",
     "lat": 19.45441,
     "lon": 72.81174,
     "qid": "Q7933645",
-    "km": 59.73
+    "km": 59.73,
+    "adjacent": [
+     "Nalla Sopara",
+     "Vaitarna"
+    ]
    },
    {
     "name": "Vaitarna",
     "lat": 19.51767,
     "lon": 72.84958,
     "qid": "Q7908888",
-    "km": 67.81
+    "km": 67.81,
+    "adjacent": [
+     "Saphale",
+     "Virar"
+    ]
    },
    {
     "name": "Saphale",
     "lat": 19.57659,
     "lon": 72.82183,
     "qid": "Q7420951",
-    "km": 74.98
+    "km": 74.98,
+    "adjacent": [
+     "Kelve Road",
+     "Vaitarna"
+    ]
    },
    {
     "name": "Kelve Road",
     "lat": 19.6246,
     "lon": 72.79082,
     "qid": "Q6386620",
-    "km": 81.23
+    "km": 81.23,
+    "adjacent": [
+     "Palghar",
+     "Saphale"
+    ]
    },
    {
     "name": "Palghar",
     "lat": 19.69804,
     "lon": 72.77248,
     "qid": "Q7127480",
-    "km": 89.62
+    "km": 89.62,
+    "adjacent": [
+     "Kelve Road",
+     "Umroli"
+    ]
    },
    {
     "name": "Umroli",
     "lat": 19.75445,
     "lon": 72.76034,
     "qid": "Q7881811",
-    "km": 96.02
+    "km": 96.02,
+    "adjacent": [
+     "Boisar",
+     "Palghar"
+    ]
    },
    {
     "name": "Boisar",
     "lat": 19.79853,
     "lon": 72.7619,
     "qid": "Q4938432",
-    "km": 100.92
+    "km": 100.92,
+    "adjacent": [
+     "Umroli",
+     "Vangaon"
+    ]
    },
    {
     "name": "Vangaon",
     "lat": 19.88284,
     "lon": 72.76318,
     "qid": "Q7914757",
-    "km": 110.3
+    "km": 110.3,
+    "adjacent": [
+     "Boisar",
+     "Dahanu Road"
+    ]
    },
    {
     "name": "Dahanu Road",
     "lat": 19.99122,
     "lon": 72.74337,
     "qid": "Q5208777",
-    "km": 122.52
+    "km": 122.52,
+    "adjacent": [
+     "Vangaon"
+    ]
    }
   ],
   "Central": [
@@ -271,364 +419,572 @@
     "lat": 18.9398,
     "lon": 72.8355,
     "qid": "Q235884",
-    "km": 0.0
+    "km": 0.0,
+    "adjacent": [
+     "Masjid"
+    ]
    },
    {
     "name": "Masjid",
     "lat": 18.95238,
     "lon": 72.83856,
     "qid": "Q12445809",
-    "km": 1.44
+    "km": 1.44,
+    "adjacent": [
+     "CSMT",
+     "Sandhurst Road"
+    ]
    },
    {
     "name": "Sandhurst Road",
     "lat": 18.96083,
     "lon": 72.83951,
     "qid": "Q5226365",
-    "km": 2.38
+    "km": 2.38,
+    "adjacent": [
+     "Byculla",
+     "Masjid"
+    ]
    },
    {
     "name": "Byculla",
     "lat": 18.97695,
     "lon": 72.83321,
     "qid": "Q5003980",
-    "km": 4.29
+    "km": 4.29,
+    "adjacent": [
+     "Chinchpokli",
+     "Sandhurst Road"
+    ]
    },
    {
     "name": "Chinchpokli",
     "lat": 18.98679,
     "lon": 72.83266,
     "qid": "Q5100314",
-    "km": 5.39
+    "km": 5.39,
+    "adjacent": [
+     "Byculla",
+     "Currey Road"
+    ]
    },
    {
     "name": "Currey Road",
     "lat": 18.9937,
     "lon": 72.83266,
     "qid": "Q5121321",
-    "km": 6.16
+    "km": 6.16,
+    "adjacent": [
+     "Chinchpokli",
+     "Parel"
+    ]
    },
    {
     "name": "Parel",
     "lat": 19.00694,
     "lon": 72.83543,
     "qid": "Q5367292",
-    "km": 7.66
+    "km": 7.66,
+    "adjacent": [
+     "Currey Road",
+     "Dadar"
+    ]
    },
    {
     "name": "Dadar",
     "lat": 19.01834,
     "lon": 72.84321,
     "qid": "Q5207922",
-    "km": 9.16
+    "km": 9.16,
+    "adjacent": [
+     "Matunga",
+     "Parel"
+    ]
    },
    {
     "name": "Matunga",
     "lat": 19.02768,
     "lon": 72.85029,
     "qid": "Q6791975",
-    "km": 10.44
+    "km": 10.44,
+    "adjacent": [
+     "Dadar",
+     "Sion"
+    ]
    },
    {
     "name": "Sion",
     "lat": 19.04772,
     "lon": 72.86426,
     "qid": "Q7525368",
-    "km": 13.11
+    "km": 13.11,
+    "adjacent": [
+     "Kurla",
+     "Matunga"
+    ]
    },
    {
     "name": "Kurla",
     "lat": 19.06522,
     "lon": 72.87937,
     "qid": "Q6446148",
-    "km": 15.62
+    "km": 15.62,
+    "adjacent": [
+     "Sion",
+     "Vidyavihar"
+    ]
    },
    {
     "name": "Vidyavihar",
     "lat": 19.07926,
     "lon": 72.89718,
     "qid": "Q7928232",
-    "km": 18.06
+    "km": 18.06,
+    "adjacent": [
+     "Ghatkopar",
+     "Kurla"
+    ]
    },
    {
     "name": "Ghatkopar",
     "lat": 19.08599,
     "lon": 72.90859,
     "qid": "Q5555923",
-    "km": 19.47
+    "km": 19.47,
+    "adjacent": [
+     "Vidyavihar",
+     "Vikhroli"
+    ]
    },
    {
     "name": "Vikhroli",
     "lat": 19.11196,
     "lon": 72.92831,
     "qid": "Q7929425",
-    "km": 23.03
+    "km": 23.03,
+    "adjacent": [
+     "Ghatkopar",
+     "Kanjurmarg"
+    ]
    },
    {
     "name": "Kanjurmarg",
     "lat": 19.12818,
     "lon": 72.92804,
     "qid": "Q6363526",
-    "km": 24.83
+    "km": 24.83,
+    "adjacent": [
+     "Bhandup",
+     "Vikhroli"
+    ]
    },
    {
     "name": "Bhandup",
     "lat": 19.14201,
     "lon": 72.93724,
     "qid": "Q4900992",
-    "km": 26.65
+    "km": 26.65,
+    "adjacent": [
+     "Kanjurmarg",
+     "Nahur"
+    ]
    },
    {
     "name": "Nahur",
     "lat": 19.15465,
     "lon": 72.94668,
     "qid": "Q6959458",
-    "km": 28.37
+    "km": 28.37,
+    "adjacent": [
+     "Bhandup",
+     "Mulund"
+    ]
    },
    {
     "name": "Mulund",
     "lat": 19.17235,
     "lon": 72.95693,
     "qid": "Q6935218",
-    "km": 30.61
+    "km": 30.61,
+    "adjacent": [
+     "Nahur",
+     "Thane"
+    ]
    },
    {
     "name": "Thane",
     "lat": 19.18576,
     "lon": 72.97542,
     "qid": "Q7710247",
-    "km": 33.06
+    "km": 33.06,
+    "adjacent": [
+     "Kalwa",
+     "Mulund"
+    ]
    },
    {
     "name": "Kalwa",
     "lat": 19.19605,
     "lon": 72.99765,
     "qid": "Q6354779",
-    "km": 35.66
+    "km": 35.66,
+    "adjacent": [
+     "Mumbra",
+     "Thane"
+    ]
    },
    {
     "name": "Mumbra",
     "lat": 19.19022,
     "lon": 73.02326,
     "qid": "Q6935372",
-    "km": 38.43
+    "km": 38.43,
+    "adjacent": [
+     "Diva Junction",
+     "Kalwa"
+    ]
    },
    {
     "name": "Diva Junction",
     "lat": 19.18839,
     "lon": 73.0419,
     "qid": "Q2826520",
-    "km": 40.39
+    "km": 40.39,
+    "adjacent": [
+     "Kopar",
+     "Mumbra"
+    ]
    },
    {
     "name": "Kopar",
     "lat": 19.21135,
     "lon": 73.07784,
     "qid": "Q6431000",
-    "km": 44.95
+    "km": 44.95,
+    "adjacent": [
+     "Diva Junction",
+     "Dombivli"
+    ]
    },
    {
     "name": "Dombivli",
     "lat": 19.21822,
     "lon": 73.0869,
     "qid": "Q5289983",
-    "km": 46.17
+    "km": 46.17,
+    "adjacent": [
+     "Kopar",
+     "Thakurli"
+    ]
    },
    {
     "name": "Thakurli",
     "lat": 19.22577,
     "lon": 73.09768,
     "qid": "Q7709438",
-    "km": 47.58
+    "km": 47.58,
+    "adjacent": [
+     "Dombivli",
+     "Kalyan"
+    ]
    },
    {
     "name": "Kalyan",
     "lat": 19.23472,
     "lon": 73.12974,
     "qid": "Q6354881",
-    "km": 51.09
+    "km": 51.09,
+    "adjacent": [
+     "Shahad",
+     "Thakurli",
+     "Vithalwadi"
+    ]
    },
    {
     "name": "Vithalwadi",
     "lat": 19.22923,
     "lon": 73.14905,
     "qid": "Q7937069",
-    "km": 53.21
+    "km": 53.21,
+    "adjacent": [
+     "Kalyan",
+     "Ulhasnagar"
+    ]
    },
    {
     "name": "Shahad",
     "lat": 19.2447,
     "lon": 73.15861,
     "qid": "Q7461421",
-    "km": 54.32
+    "km": 54.32,
+    "adjacent": [
+     "Ambivli",
+     "Kalyan"
+    ]
    },
    {
     "name": "Ulhasnagar",
     "lat": 19.21822,
     "lon": 73.16347,
     "qid": "Q7878931",
-    "km": 55.15
+    "km": 55.15,
+    "adjacent": [
+     "Ambarnath",
+     "Vithalwadi"
+    ]
    },
    {
     "name": "Ambivli",
     "lat": 19.26759,
     "lon": 73.17171,
     "qid": "Q4741518",
-    "km": 57.21
+    "km": 57.21,
+    "adjacent": [
+     "Shahad",
+     "Titwala"
+    ]
    },
    {
     "name": "Ambarnath",
     "lat": 19.21038,
     "lon": 73.18476,
     "qid": "Q4741032",
-    "km": 57.55
+    "km": 57.55,
+    "adjacent": [
+     "Badlapur",
+     "Chikhloli",
+     "Ulhasnagar"
+    ]
    },
    {
     "name": "Titwala",
     "lat": 19.2965,
     "lon": 73.20271,
     "qid": "Q7810360",
-    "km": 61.78
+    "km": 61.78,
+    "adjacent": [
+     "Ambivli",
+     "Khadavli"
+    ]
    },
    {
     "name": "Chikhloli",
     "lat": 19.18125,
     "lon": 73.22078,
     "qid": "Q100699369",
-    "km": 62.53
+    "km": 62.53,
+    "adjacent": [
+     "Ambarnath",
+     "Badlapur"
+    ]
    },
    {
     "name": "Badlapur",
     "lat": 19.16639,
     "lon": 73.23905,
     "qid": "Q4841008",
-    "km": 65.07
+    "km": 65.07,
+    "adjacent": [
+     "Ambarnath",
+     "Chikhloli",
+     "Vangani"
+    ]
    },
    {
     "name": "Khadavli",
     "lat": 19.35622,
     "lon": 73.21871,
     "qid": "Q6398850",
-    "km": 68.63
+    "km": 68.63,
+    "adjacent": [
+     "Titwala",
+     "Vasind"
+    ]
    },
    {
     "name": "Vangani",
     "lat": 19.0943,
     "lon": 73.30097,
     "qid": "Q7914755",
-    "km": 75.39
+    "km": 75.39,
+    "adjacent": [
+     "Badlapur",
+     "Shelu"
+    ]
    },
    {
     "name": "Vasind",
     "lat": 19.40642,
     "lon": 73.26769,
     "qid": "Q7916822",
-    "km": 76.22
+    "km": 76.22,
+    "adjacent": [
+     "Asangaon",
+     "Khadavli"
+    ]
    },
    {
     "name": "Shelu",
     "lat": 19.06299,
     "lon": 73.31739,
     "qid": "Q7494039",
-    "km": 79.27
+    "km": 79.27,
+    "adjacent": [
+     "Neral Junction",
+     "Vangani"
+    ]
    },
    {
     "name": "Asangaon",
     "lat": 19.43928,
     "lon": 73.30786,
     "qid": "Q4803517",
-    "km": 81.8
+    "km": 81.8,
+    "adjacent": [
+     "Atgaon",
+     "Vasind"
+    ]
    },
    {
     "name": "Neral Junction",
     "lat": 19.02711,
     "lon": 73.31896,
     "qid": "Q15261689",
-    "km": 83.27
+    "km": 83.27,
+    "adjacent": [
+     "Bhivpuri Road",
+     "Shelu"
+    ]
    },
    {
     "name": "Atgaon",
     "lat": 19.50318,
     "lon": 73.32769,
     "qid": "Q4813149",
-    "km": 89.2
+    "km": 89.2,
+    "adjacent": [
+     "Asangaon",
+     "Thansit"
+    ]
    },
    {
     "name": "Bhivpuri Road",
     "lat": 18.97066,
     "lon": 73.33132,
     "qid": "Q4901853",
-    "km": 89.68
+    "km": 89.68,
+    "adjacent": [
+     "Karjat",
+     "Neral Junction"
+    ]
    },
    {
     "name": "Thansit",
     "lat": 19.54998,
     "lon": 73.35181,
     "qid": "Q30625834",
-    "km": 94.99
+    "km": 94.99,
+    "adjacent": [
+     "Atgaon",
+     "Khardi"
+    ]
    },
    {
     "name": "Karjat",
     "lat": 18.91116,
     "lon": 73.32069,
     "qid": "Q6371235",
-    "km": 96.39
+    "km": 96.39,
+    "adjacent": [
+     "Bhivpuri Road",
+     "Palasdhari"
+    ]
    },
    {
     "name": "Palasdhari",
     "lat": 18.88409,
     "lon": 73.32055,
     "qid": "Q7126749",
-    "km": 99.4
+    "km": 99.4,
+    "adjacent": [
+     "Karjat",
+     "Kelavli"
+    ]
    },
    {
     "name": "Khardi",
     "lat": 19.57995,
     "lon": 73.39344,
     "qid": "Q6400617",
-    "km": 100.47
+    "km": 100.47,
+    "adjacent": [
+     "Thansit",
+     "Umbermali"
+    ]
    },
    {
     "name": "Kelavli",
     "lat": 18.85816,
     "lon": 73.31828,
     "qid": "Q6385504",
-    "km": 102.29
+    "km": 102.29,
+    "adjacent": [
+     "Dolavli",
+     "Palasdhari"
+    ]
    },
    {
     "name": "Dolavli",
     "lat": 18.84467,
     "lon": 73.31884,
     "qid": "Q5288872",
-    "km": 103.79
+    "km": 103.79,
+    "adjacent": [
+     "Kelavli",
+     "Lowjee"
+    ]
    },
    {
     "name": "Umbermali",
     "lat": 19.62803,
     "lon": 73.42265,
     "qid": "Q30628739",
-    "km": 106.63
+    "km": 106.63,
+    "adjacent": [
+     "Kasara",
+     "Khardi"
+    ]
    },
    {
     "name": "Lowjee",
     "lat": 18.80995,
     "lon": 73.33501,
     "qid": "Q6694057",
-    "km": 108.01
+    "km": 108.01,
+    "adjacent": [
+     "Dolavli",
+     "Khopoli"
+    ]
    },
    {
     "name": "Khopoli",
     "lat": 18.78845,
     "lon": 73.34602,
     "qid": "Q6402296",
-    "km": 110.67
+    "km": 110.67,
+    "adjacent": [
+     "Lowjee"
+    ]
    },
    {
     "name": "Kasara",
     "lat": 19.64716,
     "lon": 73.472,
     "qid": "Q6374023",
-    "km": 112.22
+    "km": 112.22,
+    "adjacent": [
+     "Umbermali"
+    ]
    }
   ],
   "Harbour": [
@@ -637,238 +993,372 @@
     "lat": 18.9398,
     "lon": 72.8355,
     "qid": "Q235884",
-    "km": 0.0
+    "km": 0.0,
+    "adjacent": [
+     "Masjid"
+    ]
    },
    {
     "name": "Masjid",
     "lat": 18.95238,
     "lon": 72.83856,
     "qid": "Q12445809",
-    "km": 1.44
+    "km": 1.44,
+    "adjacent": [
+     "CSMT",
+     "Sandhurst Road"
+    ]
    },
    {
     "name": "Sandhurst Road",
     "lat": 18.96083,
     "lon": 72.83951,
     "qid": "Q5226365",
-    "km": 2.38
+    "km": 2.38,
+    "adjacent": [
+     "Dockyard Road",
+     "Masjid"
+    ]
    },
    {
     "name": "Dockyard Road",
     "lat": 18.96642,
     "lon": 72.84413,
     "qid": "Q5121871",
-    "km": 3.17
+    "km": 3.17,
+    "adjacent": [
+     "Reay Road",
+     "Sandhurst Road"
+    ]
    },
    {
     "name": "Reay Road",
     "lat": 18.97744,
     "lon": 72.84421,
     "qid": "Q5121780",
-    "km": 4.39
+    "km": 4.39,
+    "adjacent": [
+     "Cotton Green",
+     "Dockyard Road"
+    ]
    },
    {
     "name": "Cotton Green",
     "lat": 18.98621,
     "lon": 72.84408,
     "qid": "Q5175691",
-    "km": 5.37
+    "km": 5.37,
+    "adjacent": [
+     "Reay Road",
+     "Sewri"
+    ]
    },
    {
     "name": "Sewri",
     "lat": 18.9987,
     "lon": 72.8545,
     "qid": "Q7458298",
-    "km": 7.14
+    "km": 7.14,
+    "adjacent": [
+     "Cotton Green",
+     "Vadala Road"
+    ]
    },
    {
     "name": "Vadala Road",
     "lat": 19.016,
     "lon": 72.8588,
     "qid": "Q7958939",
-    "km": 9.11
+    "km": 9.11,
+    "adjacent": [
+     "Guru Tegh Bahadur Nagar",
+     "King's Circle",
+     "Sewri"
+    ]
    },
    {
     "name": "King's Circle",
     "lat": 19.03169,
     "lon": 72.85781,
     "qid": "Q6410874",
-    "km": 10.86
+    "km": 10.86,
+    "adjacent": [
+     "Mahim Junction",
+     "Vadala Road"
+    ]
    },
    {
     "name": "Guru Tegh Bahadur Nagar",
     "lat": 19.03773,
     "lon": 72.86411,
     "qid": "Q5620449",
-    "km": 11.59
+    "km": 11.59,
+    "adjacent": [
+     "Chunabhatti",
+     "Vadala Road"
+    ]
    },
    {
     "name": "Mahim Junction",
     "lat": 19.04055,
     "lon": 72.84688,
     "qid": "Q6734003",
-    "km": 12.38
+    "km": 12.38,
+    "adjacent": [
+     "Bandra",
+     "King's Circle"
+    ]
    },
    {
     "name": "Chunabhatti",
     "lat": 19.05165,
     "lon": 72.86905,
     "qid": "Q5116212",
-    "km": 13.23
+    "km": 13.23,
+    "adjacent": [
+     "Guru Tegh Bahadur Nagar",
+     "Kurla"
+    ]
    },
    {
     "name": "Bandra",
     "lat": 19.05445,
     "lon": 72.84045,
     "qid": "Q4854695",
-    "km": 14.06
+    "km": 14.06,
+    "adjacent": [
+     "Khar Road",
+     "Mahim Junction"
+    ]
    },
    {
     "name": "Kurla",
     "lat": 19.06522,
     "lon": 72.87937,
     "qid": "Q6446148",
-    "km": 15.09
+    "km": 15.09,
+    "adjacent": [
+     "Chunabhatti",
+     "Tilak Nagar"
+    ]
    },
    {
     "name": "Khar Road",
     "lat": 19.06917,
     "lon": 72.84008,
     "qid": "Q372596",
-    "km": 15.7
+    "km": 15.7,
+    "adjacent": [
+     "Bandra",
+     "Santacruz"
+    ]
    },
    {
     "name": "Tilak Nagar",
     "lat": 19.0658,
     "lon": 72.8899,
     "qid": "Q7802036",
-    "km": 16.19
+    "km": 16.19,
+    "adjacent": [
+     "Chembur",
+     "Kurla"
+    ]
    },
    {
     "name": "Santacruz",
     "lat": 19.08202,
     "lon": 72.84134,
     "qid": "Q7420001",
-    "km": 17.14
+    "km": 17.14,
+    "adjacent": [
+     "Khar Road",
+     "Vile Parle"
+    ]
    },
    {
     "name": "Chembur",
     "lat": 19.06237,
     "lon": 72.90171,
     "qid": "Q5090350",
-    "km": 17.49
+    "km": 17.49,
+    "adjacent": [
+     "Govandi",
+     "Tilak Nagar"
+    ]
    },
    {
     "name": "Vile Parle",
     "lat": 19.09927,
     "lon": 72.84363,
     "qid": "Q7930143",
-    "km": 19.07
+    "km": 19.07,
+    "adjacent": [
+     "Andheri",
+     "Santacruz"
+    ]
    },
    {
     "name": "Govandi",
     "lat": 19.055,
     "lon": 72.9156,
     "qid": "Q5588575",
-    "km": 19.17
+    "km": 19.17,
+    "adjacent": [
+     "Chembur",
+     "Mankhurd"
+    ]
    },
    {
     "name": "Mankhurd",
     "lat": 19.0481,
     "lon": 72.9317,
     "qid": "Q6750519",
-    "km": 21.02
+    "km": 21.02,
+    "adjacent": [
+     "Govandi",
+     "Vashi"
+    ]
    },
    {
     "name": "Andheri",
     "lat": 19.11917,
     "lon": 72.84694,
     "qid": "Q4754334",
-    "km": 21.31
+    "km": 21.31,
+    "adjacent": [
+     "Jogeshwari",
+     "Vile Parle"
+    ]
    },
    {
     "name": "Jogeshwari",
     "lat": 19.13655,
     "lon": 72.84907,
     "qid": "Q6214732",
-    "km": 23.25
+    "km": 23.25,
+    "adjacent": [
+     "Andheri",
+     "Goregaon"
+    ]
    },
    {
     "name": "Goregaon",
     "lat": 19.16445,
     "lon": 72.84939,
     "qid": "Q5586150",
-    "km": 26.36
+    "km": 26.36,
+    "adjacent": [
+     "Jogeshwari"
+    ]
    },
    {
     "name": "Vashi",
     "lat": 19.0632,
     "lon": 72.9988,
     "qid": "Q7916505",
-    "km": 28.27
+    "km": 28.27,
+    "adjacent": [
+     "Mankhurd",
+     "Sanpada"
+    ]
    },
    {
     "name": "Sanpada",
     "lat": 19.066,
     "lon": 73.0096,
     "qid": "Q7418902",
-    "km": 29.45
+    "km": 29.45,
+    "adjacent": [
+     "Juinagar",
+     "Vashi"
+    ]
    },
    {
     "name": "Juinagar",
     "lat": 19.056,
     "lon": 73.0178,
     "qid": "Q15229831",
-    "km": 30.86
+    "km": 30.86,
+    "adjacent": [
+     "Nerul",
+     "Sanpada"
+    ]
    },
    {
     "name": "Nerul",
     "lat": 19.0336,
     "lon": 73.0181,
     "qid": "Q15261704",
-    "km": 33.35
+    "km": 33.35,
+    "adjacent": [
+     "Juinagar",
+     "Seawoods–Darave"
+    ]
    },
    {
     "name": "Seawoods–Darave",
     "lat": 19.02192,
     "lon": 73.01891,
     "qid": "Q3632540",
-    "km": 34.65
+    "km": 34.65,
+    "adjacent": [
+     "CBD Belapur",
+     "Nerul"
+    ]
    },
    {
     "name": "CBD Belapur",
     "lat": 19.01882,
     "lon": 73.03884,
     "qid": "Q5009065",
-    "km": 36.77
+    "km": 36.77,
+    "adjacent": [
+     "Kharghar",
+     "Seawoods–Darave"
+    ]
    },
    {
     "name": "Kharghar",
     "lat": 19.02583,
     "lon": 73.05917,
     "qid": "Q6400640",
-    "km": 39.05
+    "km": 39.05,
+    "adjacent": [
+     "CBD Belapur",
+     "Mansarovar"
+    ]
    },
    {
     "name": "Mansarovar",
     "lat": 19.01632,
     "lon": 73.08088,
     "qid": "Q6751559",
-    "km": 41.56
+    "km": 41.56,
+    "adjacent": [
+     "Khandeshwar",
+     "Kharghar"
+    ]
    },
    {
     "name": "Khandeshwar",
     "lat": 19.00776,
     "lon": 73.09509,
     "qid": "Q6400242",
-    "km": 43.34
+    "km": 43.34,
+    "adjacent": [
+     "Mansarovar",
+     "Panvel"
+    ]
    },
    {
     "name": "Panvel",
     "lat": 18.99092,
     "lon": 73.12176,
     "qid": "Q7131981",
-    "km": 46.71
+    "km": 46.71,
+    "adjacent": [
+     "Khandeshwar"
+    ]
    }
   ]
  }

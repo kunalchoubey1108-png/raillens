@@ -189,21 +189,60 @@
       "fieldConfig": { "defaults": {}, "overrides": [] }
     },
     {
+      "id": 16, "type": "geomap", "title": "Trains running now (simulated)",
+      "description": "169 rakes shuttle between termini at standard gaps between trains (every 6 min on the main runs). Simulated, not the live or published timetable.",
+      "gridPos": { "x": 0, "y": 34, "w": 24, "h": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "instant": true, "range": false, "format": "table", "expr": "max by (rake, line, service) (raillens_train_lat)" },
+        { "refId": "B", "instant": true, "range": false, "format": "table", "expr": "max by (rake, line, service) (raillens_train_lon)" }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} },
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value #A": "lat", "Value #B": "lon" } } }
+      ],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "fixed", "fixedColor": "#3a3f4b" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "line" }, "properties": [ { "id": "mappings", "value": [ { "type": "value", "options": {
+            "Western": { "color": "#4636f0", "index": 0 }, "Central": { "color": "#ef5246", "index": 1 }, "Harbour": { "color": "#3f9d6b", "index": 2 } } } ] } ] }
+        ]
+      },
+      "options": {
+        "view": { "id": "coords", "lat": 19.25, "lon": 73.0, "zoom": 9.3, "allLayers": true },
+        "controls": { "showZoom": true, "mouseWheelZoom": false, "showAttribution": true },
+        "tooltip": { "mode": "details" },
+        "basemap": { "type": "default", "name": "Basemap", "config": {} },
+        "layers": [
+          { "type": "geojson", "name": "Tracks", "config": {
+              "src": "public/maps/raillens-lines.geojson",
+              "style": { "color": { "fixed": "#8a90a0" }, "opacity": 0.5, "lineWidth": 2 } } },
+          { "type": "markers", "name": "Trains", "tooltip": true,
+            "location": { "mode": "coords", "latitude": "lat", "longitude": "lon" },
+            "config": { "showLegend": false, "style": {
+              "size": { "fixed": 6 },
+              "color": { "field": "line", "fixed": "#3a3f4b" },
+              "opacity": 1,
+              "symbol": { "mode": "fixed", "fixed": "img/icons/marker/circle.svg" } } } }
+        ]
+      }
+    },
+    {
       "id": 11, "type": "nodeGraph", "title": "Service graph (from traces)",
-      "gridPos": { "x": 0, "y": 34, "w": 10, "h": 10 },
+      "gridPos": { "x": 0, "y": 48, "w": 10, "h": 10 },
       "datasource": { "type": "tempo", "uid": "tempo" },
       "targets": [{ "refId": "A", "queryType": "serviceMap", "datasource": { "type": "tempo", "uid": "tempo" } }]
     },
     {
       "id": 12, "type": "table", "title": "Recent failed journeys (click a trace ID)",
-      "gridPos": { "x": 10, "y": 34, "w": 14, "h": 10 },
+      "gridPos": { "x": 10, "y": 48, "w": 14, "h": 10 },
       "datasource": { "type": "tempo", "uid": "tempo" },
       "targets": [{ "refId": "A", "queryType": "traceql", "query": "{ resource.service.name = \"booking\" && status = error }",
                     "limit": 20, "tableType": "traces", "datasource": { "type": "tempo", "uid": "tempo" } }]
     },
     {
       "id": 13, "type": "logs", "title": "Logs: filter by the Booking ID box above",
-      "gridPos": { "x": 0, "y": 44, "w": 24, "h": 11 },
+      "gridPos": { "x": 0, "y": 58, "w": 24, "h": 11 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [{ "refId": "A", "expr": "{service_name=~\"booking|payment|ticket|notification|control\"} |= \"$booking_id\"" }],
       "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true, "dedupStrategy": "none" }
