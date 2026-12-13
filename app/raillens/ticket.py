@@ -26,6 +26,7 @@ telemetry.instrument(app)
 
 class IssueReq(BaseModel):
     booking_id: str
+    line: str = ""
     src: str
     dst: str
     klass: str
@@ -36,8 +37,9 @@ async def issue(req: IssueReq):
     trace.get_current_span().set_attribute("booking.id", req.booking_id)
     with tracer.start_as_current_span("ticket.generate_qr", attributes={"booking.id": req.booking_id}):
         await asyncio.sleep(random.uniform(0.03, 0.12))
-        if random.random() < flags.current["ticket_failure_rate"]:
-            log.error(f"ticket issue failed: QR service unavailable booking_id={req.booking_id}",
+        failing_line = flags.current["ticket_failure_line"]
+        if failing_line in ("all", req.line) and random.random() < flags.current["ticket_failure_rate"]:
+            log.error(f"ticket issue failed: QR service unavailable on {req.line} line booking_id={req.booking_id}",
                       extra=bid(req.booking_id))
             raise HTTPException(status_code=503, detail="QR service unavailable")
         qr = tickets.issue(req.booking_id, time.time())

@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from opentelemetry.metrics import Observation
 
 from . import telemetry
-from .logic import DEFAULT_FLAGS, clamp_flags, reconcile
+from .logic import DEFAULT_FLAGS, STATION_INFO, clamp_flags, reconcile
 from .telemetry import bid
 
 tracer, meter, log = telemetry.setup("control")
@@ -27,6 +27,14 @@ meter.create_observable_gauge(
     "raillens_paid_without_ticket",
     callbacks=[lambda _options: [Observation(len(state["missing"]))]],
     description="Bookings paid more than 5 s ago with no ticket issued (last 5 min)")
+
+# Info metric: one constant series per station, so Grafana can join coordinates onto booking metrics.
+_STATION_LABELS = [{"line": line, "station": s["name"], "lat": str(s["lat"]), "lon": str(s["lon"])}
+                   for line, stations in STATION_INFO.items() for s in stations]
+meter.create_observable_gauge(
+    "raillens_station_info",
+    callbacks=[lambda _options: [Observation(1, labels) for labels in _STATION_LABELS]],
+    description="Station coordinates per line (value is always 1)")
 
 
 async def reconcile_once() -> None:

@@ -68,7 +68,9 @@ Start with everything green on the dashboard, then use the chaos page.
 1. **Paid, but no ticket.** Click *40% fail*. Within ~15 s the reconciler counts bookings that
    were paid with no ticket, the **Paid, no ticket** stat turns red and the `PaidButNoTicket`
    alert fires. Click a booking ID on the chaos page to open its logs, then jump to its trace:
-   payment OK, ticket step failed. Click *Off*.
+   payment OK, ticket step failed. Now pick *western* under the fail buttons: only Western line
+   stations turn orange and red on the **Where commuters are failing** map, and the table next to
+   it names the worst stations. Click *Off*.
 2. **Morning peak.** Click *5×*. In **p95 latency by service**, the payment gateway queue climbs
    first, because the UPI gateway has 4 slots. Time-to-ticket crosses the 5 s line and its alert
    fires. Click *1×*.
@@ -95,17 +97,22 @@ Alerting. Each one carries a `trace_link` that opens the matching failing traces
 
 ```
 app/raillens/        booking, payment, ticket, notification, control, loadgen (one image)
-app/tests/           unit tests for ledgers, reconciliation, flags
+app/raillens/data/   123 real stations on the Western, Central and Harbour lines (Wikidata, CC0)
+app/tests/           unit tests for ledgers, reconciliation, flags, stations and fares
+grafana/geo/         track lines for the map, served by Grafana as a GeoJSON layer
 otel-collector/      Collector pipeline: traces → Tempo, metrics → Prometheus, logs → Loki
 tempo/ prometheus/   storage configs and alert rules
 grafana/             provisioned datasources and the RailLens dashboard
 scripts/verify.py    end-to-end scenario check
+scripts/build_stations.py  rebuilds the station data from Wikidata (needs internet; output is committed)
 docs/superpowers/    design and implementation plan
 ```
 
 ## Roadmap
 
-Real station maps, timetable-driven trains and a monitored live-data overlay are planned in
+The real station map (M1) is in: bookings use the 123 real stations, fares grow with distance,
+and every booking metric carries its line and source station. Timetable-driven trains (M2) and a
+monitored live-data overlay (M3) are planned in
 [`docs/superpowers/specs/2026-12-13-railway-data-and-maps.md`](docs/superpowers/specs/2026-12-13-railway-data-and-maps.md).
 Short version: there is no official public API for live Mumbai Local positions, so the plan uses
 open map and timetable data first and treats any live feed as an optional, monitored dependency.

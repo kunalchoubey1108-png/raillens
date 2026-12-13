@@ -130,21 +130,80 @@
       "fieldConfig": { "defaults": { "unit": "reqps", "custom": { "lineWidth": 2, "fillOpacity": 10 } }, "overrides": [] }
     },
     {
+      "id": 14, "type": "geomap", "title": "Where commuters are failing (size = bookings/min, colour = failure %)",
+      "description": "Stations from Wikidata (CC0). Without internet the basemap stays blank; tracks and stations still draw.",
+      "gridPos": { "x": 0, "y": 20, "w": 14, "h": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "instant": true, "range": false, "format": "table",
+          "expr": "sum by (line, src_station) (rate(raillens_bookings_total[2m])) * 60 * on (line, src_station) group_left (lat, lon) label_replace(max by (line, station, lat, lon) (raillens_station_info), \"src_station\", \"$1\", \"station\", \"(.*)\")" },
+        { "refId": "B", "instant": true, "range": false, "format": "table",
+          "expr": "100 * (sum by (line, src_station) (rate(raillens_bookings_total{status!=\"confirmed\"}[2m])) or 0 * sum by (line, src_station) (rate(raillens_bookings_total[2m]))) / sum by (line, src_station) (rate(raillens_bookings_total[2m])) * on (line, src_station) group_left (lat, lon) label_replace(max by (line, station, lat, lon) (raillens_station_info), \"src_station\", \"$1\", \"station\", \"(.*)\")" }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} },
+        { "id": "convertFieldType", "options": { "fields": {}, "conversions": [
+          { "targetField": "lat", "destinationType": "number" }, { "targetField": "lon", "destinationType": "number" } ] } }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "decimals": 0, "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 5 }, { "color": "red", "value": 20 } ] } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Value #A" }, "properties": [ { "id": "displayName", "value": "bookings/min" }, { "id": "unit", "value": "none" } ] },
+          { "matcher": { "id": "byName", "options": "Value #B" }, "properties": [ { "id": "displayName", "value": "failure %" } ] }
+        ]
+      },
+      "options": {
+        "view": { "id": "coords", "lat": 19.25, "lon": 73.0, "zoom": 9.3, "allLayers": true },
+        "controls": { "showZoom": true, "mouseWheelZoom": false, "showAttribution": true },
+        "tooltip": { "mode": "details" },
+        "basemap": { "type": "default", "name": "Basemap", "config": {} },
+        "layers": [
+          { "type": "geojson", "name": "Tracks", "config": {
+              "src": "public/maps/raillens-lines.geojson",
+              "rules": [
+                { "check": { "property": "line", "operation": "eq", "value": "Western" }, "style": { "color": { "fixed": "#4636f0" }, "opacity": 0.7, "lineWidth": 3 } },
+                { "check": { "property": "line", "operation": "eq", "value": "Central" }, "style": { "color": { "fixed": "#ef5246" }, "opacity": 0.7, "lineWidth": 3 } },
+                { "check": { "property": "line", "operation": "eq", "value": "Harbour" }, "style": { "color": { "fixed": "#3f9d6b" }, "opacity": 0.7, "lineWidth": 3 } }
+              ],
+              "style": { "color": { "fixed": "#8a90a0" }, "opacity": 0.6, "lineWidth": 2 } } },
+          { "type": "markers", "name": "Stations", "tooltip": true,
+            "location": { "mode": "coords", "latitude": "lat", "longitude": "lon" },
+            "config": { "showLegend": true, "style": {
+              "size": { "field": "Value #A", "min": 3, "max": 16, "fixed": 5 },
+              "color": { "field": "Value #B", "fixed": "green" },
+              "opacity": 0.85,
+              "symbol": { "mode": "fixed", "fixed": "img/icons/marker/circle.svg" } } } }
+        ]
+      }
+    },
+    {
+      "id": 15, "type": "table", "title": "Stations with most failed bookings (5 min)",
+      "gridPos": { "x": 14, "y": 20, "w": 10, "h": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "instant": true, "range": false, "format": "table",
+        "expr": "topk(10, round(sum by (line, src_station) (increase(raillens_bookings_total{status!=\"confirmed\"}[5m]))) > 0)" }],
+      "transformations": [{ "id": "organize", "options": { "excludeByName": { "Time": true },
+        "renameByName": { "line": "line", "src_station": "station", "Value": "failed bookings" } } },
+        { "id": "sortBy", "options": { "sort": [ { "field": "failed bookings", "desc": true } ] } }],
+      "fieldConfig": { "defaults": {}, "overrides": [] }
+    },
+    {
       "id": 11, "type": "nodeGraph", "title": "Service graph (from traces)",
-      "gridPos": { "x": 0, "y": 20, "w": 10, "h": 10 },
+      "gridPos": { "x": 0, "y": 34, "w": 10, "h": 10 },
       "datasource": { "type": "tempo", "uid": "tempo" },
       "targets": [{ "refId": "A", "queryType": "serviceMap", "datasource": { "type": "tempo", "uid": "tempo" } }]
     },
     {
       "id": 12, "type": "table", "title": "Recent failed journeys (click a trace ID)",
-      "gridPos": { "x": 10, "y": 20, "w": 14, "h": 10 },
+      "gridPos": { "x": 10, "y": 34, "w": 14, "h": 10 },
       "datasource": { "type": "tempo", "uid": "tempo" },
       "targets": [{ "refId": "A", "queryType": "traceql", "query": "{ resource.service.name = \"booking\" && status = error }",
                     "limit": 20, "tableType": "traces", "datasource": { "type": "tempo", "uid": "tempo" } }]
     },
     {
       "id": 13, "type": "logs", "title": "Logs: filter by the Booking ID box above",
-      "gridPos": { "x": 0, "y": 30, "w": 24, "h": 11 },
+      "gridPos": { "x": 0, "y": 44, "w": 24, "h": 11 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [{ "refId": "A", "expr": "{service_name=~\"booking|payment|ticket|notification|control\"} |= \"$booking_id\"" }],
       "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true, "dedupStrategy": "none" }

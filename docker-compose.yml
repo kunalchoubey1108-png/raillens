@@ -81,5 +81,6 @@ services:
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./grafana/geo/raillens-lines.geojson:/usr/share/grafana/public/maps/raillens-lines.geojson:ro
     ports: ["3300:3000"]
     depends_on: [prometheus, tempo, loki]

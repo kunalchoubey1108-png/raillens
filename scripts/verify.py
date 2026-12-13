@@ -69,10 +69,26 @@ def main():
     wait_for("service graph booking -> payment", lambda: prom(
         'sum(traces_service_graph_request_total{client="booking", server="payment"})'))
 
+    print("Station map")
+    wait_for("123 stations exported with coordinates", lambda: prom("count(raillens_station_info)") == 123 and 123)
+    wait_for("bookings labelled by station", lambda: prom("count(sum by (line, src_station) (raillens_bookings_total))"))
+    wait_for("Grafana serves the track GeoJSON", lambda: len(http(f"{GRAFANA}/public/maps/raillens-lines.geojson")["features"]))
+
     print("Scenario 1: paid, no ticket")
     flags(ticket_failure_rate=0.4)
     wait_for("reconciler counts paid-without-ticket", lambda: prom("max(raillens_paid_without_ticket)"))
     wait_for("PaidButNoTicket alert firing", lambda: prom('count(ALERTS{alertname="PaidButNoTicket", alertstate="firing"})'))
+    http(f"{CONTROL}/reset")
+
+    print("Scenario 1b: outage on the Western line only")
+    flags(ticket_failure_rate=0.5, ticket_failure_line="Western")
+    time.sleep(70)  # let the 1m window hold only Western-only failures
+    western = prom('sum(increase(raillens_bookings_total{status="paid_no_ticket", line="Western"}[1m]))') or 0
+    others = prom('sum(increase(raillens_bookings_total{status="paid_no_ticket", line!="Western"}[1m]))') or 0
+    ok = western > 0 and others == 0
+    print(f"{'PASS' if ok else 'FAIL'}  only Western bookings fail  (Western {western:.0f}, other lines {others:.0f})")
+    if not ok:
+        failures.append("line outage")
     http(f"{CONTROL}/reset")
 
     print("Scenario 3: slow UPI + retries, then the idempotency fix")

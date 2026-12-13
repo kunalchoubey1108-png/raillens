@@ -7,7 +7,7 @@ import httpx
 
 from . import telemetry
 from .flags import FlagsClient
-from .logic import STATIONS, UPI_APPS
+from .logic import STATIONS, UPI_APPS, station_weight
 
 tracer, meter, log = telemetry.setup("commuter-app")
 BOOKING_URL = os.getenv("BOOKING_URL", "http://localhost:8000")
@@ -20,12 +20,15 @@ in_flight: set[asyncio.Task] = set()
 
 async def one_commuter() -> None:
     line = random.choice(list(STATIONS))
-    src, dst = random.sample(STATIONS[line], 2)
+    stations = STATIONS[line]
+    src, dst = random.choices(stations, weights=[station_weight(s) for s in stations], k=2)
+    while dst == src:
+        dst = random.choice(stations)
     klass = "first" if random.random() < 0.15 else "second"
     with tracer.start_as_current_span("tap: book ticket", attributes={"line": line, "route": f"{src}->{dst}"}):
         try:
             await client.post(f"{BOOKING_URL}/book", json={
-                "src": src, "dst": dst, "klass": klass, "upi_app": random.choice(UPI_APPS)})
+                "line": line, "src": src, "dst": dst, "klass": klass, "upi_app": random.choice(UPI_APPS)})
         except httpx.HTTPError as e:
             log.warning(f"booking request failed: {type(e).__name__}")
 

@@ -173,6 +173,9 @@
             <div class="levels" data-flag="ticket_failure_rate">
               <button data-value="0.1">10% fail</button><button data-value="0.4">40% fail</button>
             </div>
+            <div class="levels" data-flag="ticket_failure_line" aria-label="Which line fails">
+              <button data-value="all">all lines</button><button data-value="Western">western</button><button data-value="Central">central</button><button data-value="Harbour">harbour</button>
+            </div>
           </div>
           <button class="play" aria-label="Start paid, no ticket"><svg viewBox="0 0 13 14"><path d="M1 1l11 6-11 6z"/></svg></button>
         </div>
@@ -264,7 +267,11 @@
       const name = row.querySelector("strong").textContent;
       play.setAttribute("aria-pressed", String(on));
       play.setAttribute("aria-label", `${on ? "Stop" : "Start"} ${name}`);
-      for (const b of row.querySelectorAll(".levels button")) b.setAttribute("aria-pressed", String(on && Number(b.dataset.value) === v));
+      for (const group of row.querySelectorAll(".levels")) {
+        const current = String(flags[group.dataset.flag]);
+        const live = group.dataset.flag === sc.flag ? on : true;  // line choice shows even when off
+        for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", String(live && b.dataset.value === current));
+      }
     }
     anyOn ||= flags.idempotency;
     $("mult").textContent = `${flags.traffic_multiplier}×`;
@@ -307,10 +314,14 @@
       post("/flags", { [sc.flag]: on ? sc.off : sc.start },
            on ? `Stopped: ${row.querySelector("strong").textContent}.` : `Started: ${sc.label(sc.start)}.`);
     });
-    row.querySelector(".levels").addEventListener("click", e => {
-      const b = e.target.closest("button");
-      if (b) post("/flags", { [sc.flag]: Number(b.dataset.value) }, `Set to ${b.textContent}.`);
-    });
+    for (const group of row.querySelectorAll(".levels")) {
+      group.addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const raw = b.dataset.value, value = isNaN(Number(raw)) ? raw : Number(raw);
+        post("/flags", { [group.dataset.flag]: value }, `Set to ${b.textContent}.`);
+      });
+    }
   }
   $("minus").addEventListener("click", () => flags && post("/flags", { traffic_multiplier: flags.traffic_multiplier - 1 }, "Traffic lowered."));
   $("plus").addEventListener("click", () => flags && post("/flags", { traffic_multiplier: flags.traffic_multiplier + 1 }, "Traffic raised."));

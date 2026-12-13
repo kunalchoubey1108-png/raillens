@@ -4,12 +4,16 @@ import re
 from raillens.flags import FlagsClient
 from raillens.logic import (
     DEFAULT_FLAGS,
+    STATION_INFO,
+    STATIONS,
     PaymentLedger,
     TicketLedger,
     clamp_flags,
     fare,
     new_booking_id,
+    on_line,
     reconcile,
+    station_weight,
 )
 
 
@@ -19,10 +23,32 @@ def test_booking_id_format():
     assert len(ids) > 190
 
 
-def test_fare_symmetric_and_first_class_costs_more():
-    assert fare("Churchgate", "Andheri", "second") == fare("Andheri", "Churchgate", "second")
-    assert fare("Churchgate", "Andheri", "first") > fare("Churchgate", "Andheri", "second")
-    assert fare("Dadar", "Dadar", "second") >= 5
+def test_three_real_lines_loaded_in_order():
+    assert set(STATIONS) == {"Western", "Central", "Harbour"}
+    assert STATIONS["Western"][0] == "Churchgate"
+    assert STATIONS["Central"][0] == STATIONS["Harbour"][0] == "CSMT"
+    for line, stations in STATION_INFO.items():
+        assert len(stations) >= 30, line
+        kms = [s["km"] for s in stations]
+        assert kms == sorted(kms), line
+        assert all(18.5 < s["lat"] < 20.1 and 72.6 < s["lon"] < 73.6 for s in stations), line
+
+
+def test_on_line():
+    assert on_line("Western", "Andheri") and on_line("Central", "Thane") and on_line("Harbour", "Vashi")
+    assert not on_line("Western", "Thane") and not on_line("Metro", "Andheri")
+
+
+def test_fare_grows_with_distance_and_is_symmetric():
+    near = fare("Western", "Churchgate", "Marine Lines", "second")
+    far = fare("Western", "Churchgate", "Virar", "second")
+    assert near == 5 and far > near
+    assert fare("Western", "Churchgate", "Andheri", "second") == fare("Western", "Andheri", "Churchgate", "second")
+    assert fare("Western", "Churchgate", "Andheri", "first") > fare("Western", "Churchgate", "Andheri", "second")
+
+
+def test_hubs_weigh_more():
+    assert station_weight("Dadar") > station_weight("Charni Road") == 1
 
 
 def test_non_idempotent_retry_double_charges():
@@ -60,9 +86,10 @@ def test_ledger_prunes_old_entries():
 
 def test_clamp_flags():
     out = clamp_flags({"traffic_multiplier": 50, "ticket_failure_rate": 2,
-                       "upi_slow_rate": -1, "idempotency": 1, "evil": "x"})
+                       "upi_slow_rate": -1, "idempotency": 1, "evil": "x", "ticket_failure_line": "Western"})
     assert out == {"traffic_multiplier": 5, "ticket_failure_rate": 1.0,
-                   "upi_slow_rate": 0.0, "idempotency": True}
+                   "upi_slow_rate": 0.0, "idempotency": True, "ticket_failure_line": "Western"}
+    assert "ticket_failure_line" not in clamp_flags({"ticket_failure_line": "Metro"})
 
 
 def test_flags_fallback_to_defaults():

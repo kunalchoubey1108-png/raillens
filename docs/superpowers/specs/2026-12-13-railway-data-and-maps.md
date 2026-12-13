@@ -15,7 +15,8 @@ Status: proposal for the team, not built yet. Researched 13 Dec 2026.
 
 | Need | Source | Official? | Licence / limits | Verdict |
 |---|---|---|---|---|
-| Station coordinates | OpenStreetMap via Overpass API | community | ODbL, needs "© OpenStreetMap contributors" attribution | **use**: current, complete |
+| Station coordinates + order | Wikidata (Mumbai Suburban Railway, Q3273422: line P81, adjacent station P197) | community | CC0 | **used for M1**: 37 Western, 52 Central, 34 Harbour stations, all linked |
+| Station coordinates | OpenStreetMap via Overpass API | community | ODbL, needs "© OpenStreetMap contributors" attribution | public overpass-api.de refused our queries (IP ban), so not used |
 | Station coordinates | Datameet `railways` repo (GeoJSON) | community | CC0 | fallback, data is 2015–2019 vintage |
 | Line + station geometry | BMC "Mumbai Suburban Network 2025" KML on OpenCity | municipal | licence not stated: confirm before vendoring | good candidate |
 | Timetable | community Indian Railways GTFS (Neo2308) | community | Mumbai local coverage **unconfirmed** | check first |
@@ -104,6 +105,18 @@ trains from the timetable. A live third-party feed is an optional overlay at mos
 | M3 | live overlay + "railway API down" scenario | ~1 day + API signup | pull the plug, watch graceful fallback |
 
 M1 must happen before the final. Do M2 if M1 is verified with `make verify`. Do M3 only if both are done.
+
+**M1 as built (2026-12-13), and where it differs from the design above:**
+- Stations come from Wikidata, not Overpass, into `app/raillens/data/stations.json` (ordered by
+  km from Churchgate or CSMT). Track shapes go to `grafana/geo/raillens-lines.geojson`, straight
+  segments between adjacent stations. Distances are straight-line, so fares are approximate slabs.
+- Shared names (Dadar, Kurla, CSMT, Bandra) are separate stations per line, so the metric labels
+  are `raillens_bookings_total{status, line, src_station}` and the map joins on `(line, src_station)`.
+- No station field in the payment ledger. Instead, a new flag `ticket_failure_line` limits ticket
+  failures to one line, so the map shows a whole line going red. The chaos page has a line picker.
+- The basemap stays on Grafana's default (CARTO): offline it is blank and the tracks and stations
+  still draw.
+- The Geomap panel and the GeoJSON layer are not yet checked in a running Grafana (Docker pending).
 
 ## Risks
 - **Licences:** OSM data must show attribution on the map. Check the BMC KML licence before committing it.

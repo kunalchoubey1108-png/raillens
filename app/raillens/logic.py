@@ -1,19 +1,24 @@
-"""Pure domain logic: no I/O, so it can be unit tested without the stack."""
+"""Domain logic with no network I/O, so it can be unit tested without the stack."""
+import json
 import secrets
 from itertools import count
+from pathlib import Path
 
-STATIONS = {
-    "Western": ["Churchgate", "Marine Lines", "Dadar", "Bandra", "Andheri", "Borivali", "Virar"],
-    "Central": ["CSMT", "Byculla", "Dadar", "Kurla", "Ghatkopar", "Thane", "Kalyan"],
-    "Harbour": ["CSMT", "Wadala Road", "Kurla", "Chembur", "Vashi", "Panvel"],
-}
+# Real stations for the three lines, built by scripts/build_stations.py from Wikidata (CC0).
+STATION_INFO: dict[str, list[dict]] = json.loads(
+    (Path(__file__).parent / "data" / "stations.json").read_text())["lines"]
+STATIONS = {line: [s["name"] for s in stations] for line, stations in STATION_INFO.items()}
+_KM = {(line, s["name"]): s["km"] for line, stations in STATION_INFO.items() for s in stations}
+HUBS = {"CSMT", "Churchgate", "Dadar", "Bandra", "Andheri", "Borivali", "Kurla", "Ghatkopar",
+        "Thane", "Kalyan", "Vashi", "Panvel", "Virar"}
 UPI_APPS = ["GPay", "PhonePe", "Paytm", "BHIM"]
 
 DEFAULT_FLAGS = {
-    "ticket_failure_rate": 0.0,  # scenario 1: paid, no ticket
-    "traffic_multiplier": 1,     # scenario 2: morning peak
-    "upi_slow_rate": 0.0,        # scenario 3: gateway timeout + retry
-    "idempotency": False,        # the fix for scenario 3
+    "ticket_failure_rate": 0.0,    # scenario 1: paid, no ticket
+    "ticket_failure_line": "all",  # ...on every line, or just one
+    "traffic_multiplier": 1,       # scenario 2: morning peak
+    "upi_slow_rate": 0.0,          # scenario 3: gateway timeout + retry
+    "idempotency": False,          # the fix for scenario 3
 }
 
 
@@ -21,16 +26,23 @@ def new_booking_id() -> str:
     return "MUM-" + secrets.token_hex(3).upper()
 
 
-def _position(station: str) -> int:
-    for stops in STATIONS.values():
-        if station in stops:
-            return stops.index(station)
-    return 0
+def on_line(line: str, station: str) -> bool:
+    return (line, station) in _KM
 
 
-def fare(src: str, dst: str, klass: str) -> int:
-    hops = abs(_position(src) - _position(dst))
-    second = max(5, 5 * hops)
+def station_weight(station: str) -> int:
+    """Commuter traffic weight: interchange hubs see far more passengers."""
+    return 4 if station in HUBS else 1
+
+
+# Approximate second-class slabs by distance, not the official fare table.
+_SLABS = [(10, 5), (20, 10), (35, 15), (55, 20), (80, 25)]
+
+
+def fare(line: str, src: str, dst: str, klass: str) -> int:
+    # shortcut: across two branches (e.g. Kasara vs Khopoli) this undercounts; fine for a demo fare.
+    km = abs(_KM[(line, src)] - _KM[(line, dst)])
+    second = next((price for limit, price in _SLABS if km <= limit), 30)
     return second * 10 if klass == "first" else second
 
 
@@ -44,6 +56,8 @@ def clamp_flags(d: dict) -> dict:
         out["traffic_multiplier"] = min(5, max(1, int(d["traffic_multiplier"])))
     if "idempotency" in d:
         out["idempotency"] = bool(d["idempotency"])
+    if d.get("ticket_failure_line") in {"all", *STATIONS}:
+        out["ticket_failure_line"] = d["ticket_failure_line"]
     return out
 
 
