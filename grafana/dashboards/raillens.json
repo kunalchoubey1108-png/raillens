@@ -30,6 +30,14 @@
         "datasource": { "type": "loki", "uid": "loki" },
         "expr": "{service_name=\"control\"} |= \"chaos flags changed\"",
         "textFormat": "{{__line__}}"
+      },
+      {
+        "name": "Live train data switched",
+        "enable": true,
+        "iconColor": "purple",
+        "datasource": { "type": "loki", "uid": "loki" },
+        "expr": "{service_name=\"control\"} |= \"live train data\"",
+        "textFormat": "{{__line__}}"
       }
     ]
   },
@@ -189,23 +197,26 @@
       "fieldConfig": { "defaults": {}, "overrides": [] }
     },
     {
-      "id": 16, "type": "geomap", "title": "Trains running now (simulated)",
-      "description": "169 rakes shuttle between termini at standard gaps between trains (every 6 min on the main runs). Simulated, not the live or published timetable.",
-      "gridPos": { "x": 0, "y": 34, "w": 24, "h": 14 },
+      "id": 16, "type": "geomap", "title": "Trains running now (violet = placed by a live delay, grey = timetable estimate)",
+      "description": "169 simulated rakes run at standard gaps between trains. While the live train feed is fresh, reported trains are shifted back by their live delay. When it goes stale, every train falls back to the timetable.",
+      "gridPos": { "x": 0, "y": 34, "w": 16, "h": 14 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "instant": true, "range": false, "format": "table", "expr": "max by (rake, line, service) (raillens_train_lat)" },
-        { "refId": "B", "instant": true, "range": false, "format": "table", "expr": "max by (rake, line, service) (raillens_train_lon)" }
+        { "refId": "B", "instant": true, "range": false, "format": "table", "expr": "max by (rake, line, service) (raillens_train_lon)" },
+        { "refId": "C", "instant": true, "range": false, "format": "table", "expr": "max by (rake, line, service) (raillens_train_live)" }
       ],
       "transformations": [
         { "id": "merge", "options": {} },
-        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value #A": "lat", "Value #B": "lon" } } }
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value #A": "lat", "Value #B": "lon", "Value #C": "live" } } }
       ],
       "fieldConfig": {
-        "defaults": { "color": { "mode": "fixed", "fixedColor": "#3a3f4b" } },
+        "defaults": { "color": { "mode": "fixed", "fixedColor": "#8a90a0" } },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "line" }, "properties": [ { "id": "mappings", "value": [ { "type": "value", "options": {
-            "Western": { "color": "#4636f0", "index": 0 }, "Central": { "color": "#ef5246", "index": 1 }, "Harbour": { "color": "#3f9d6b", "index": 2 } } } ] } ] }
+          { "matcher": { "id": "byName", "options": "live" }, "properties": [
+            { "id": "color", "value": { "mode": "thresholds" } },
+            { "id": "thresholds", "value": { "mode": "absolute", "steps": [ { "color": "#8a90a0", "value": null }, { "color": "#4636f0", "value": 1 } ] } },
+            { "id": "mappings", "value": [ { "type": "value", "options": { "0": { "text": "timetable estimate" }, "1": { "text": "live delay" } } } ] } ] }
         ]
       },
       "options": {
@@ -221,11 +232,36 @@
             "location": { "mode": "coords", "latitude": "lat", "longitude": "lon" },
             "config": { "showLegend": false, "style": {
               "size": { "fixed": 6 },
-              "color": { "field": "line", "fixed": "#3a3f4b" },
+              "color": { "field": "live", "fixed": "#8a90a0" },
               "opacity": 1,
               "symbol": { "mode": "fixed", "fixed": "img/icons/marker/circle.svg" } } } }
         ]
       }
+    },
+    {
+      "id": 17, "type": "stat", "title": "Live train feed: data age",
+      "description": "Seconds since the railway API last answered. Past 60 s the map uses the timetable only and LiveTrainDataStale fires.",
+      "gridPos": { "x": 16, "y": 34, "w": 8, "h": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "max(raillens_external_data_age_seconds)" }],
+      "fieldConfig": { "defaults": { "unit": "s", "decimals": 0, "color": { "mode": "thresholds" },
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 30 }, { "color": "red", "value": 60 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area", "textMode": "value" }
+    },
+    {
+      "id": 18, "type": "timeseries", "title": "Railway API calls by outcome",
+      "description": "ok, error, timeout, or breaker_open when the circuit breaker skipped the call.",
+      "gridPos": { "x": 16, "y": 39, "w": 8, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (outcome) (increase(raillens_external_requests_total[1m]))", "legendFormat": "{{outcome}}" }],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "fillOpacity": 70, "stacking": { "mode": "normal" } } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "ok" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } } ] },
+          { "matcher": { "id": "byName", "options": "error" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } } ] },
+          { "matcher": { "id": "byName", "options": "timeout" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } } ] },
+          { "matcher": { "id": "byName", "options": "breaker_open" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "purple" } } ] }
+        ] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
     },
     {
       "id": 11, "type": "nodeGraph", "title": "Service graph (from traces)",

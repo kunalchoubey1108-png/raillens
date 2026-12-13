@@ -130,6 +130,21 @@ M1 must happen before the final. Do M2 if M1 is verified with `make verify`. Do 
   exported by `control`. They show on their own map panel, **Trains running now**, coloured by line.
 - Not checked in a running Grafana yet, like M1.
 
+**M3 as built (2026-12-13), and where it differs:**
+- No API key yet, so the provider is `railapi-mock` (`app/raillens/livefeed.py`), a stand-in that
+  reports about 70% of trains with delays of 0–5 min, and fails with 503 when the chaos flag
+  `live_feed_down` is on. It is not instrumented, like a real third party.
+- The adapter (`app/raillens/railapi.py`, polled by `control`) keeps calls inside a daily budget
+  (one call per 15 s for the stand-in, ~5 min for a 300/day quota), opens a circuit breaker after
+  3 failures for 60 s, and never calls data stale within two normal polls.
+- Live data does not replace positions. It shifts each reported train back along the timetable by
+  its delay, so trains keep moving smoothly and the series stay fixed. `raillens_train_live{rake}`
+  says which trains use a live delay (violet on the map).
+- Staleness is 60 s for the demo, not 10 minutes, so the fallback is visible on stage.
+  `LiveTrainDataStale` uses the same number, and a Loki annotation marks each switch.
+- Still to do with a real provider: sign up, put the key in a git-ignored `.env`, map its train
+  numbers to our rakes, and check it covers Mumbai locals at all.
+
 ## Risks
 - **Licences:** OSM data must show attribution on the map. Check the BMC KML licence before committing it.
 - **Stale community data:** check stations against a current list, because the 2015–2019 sets will miss newer stations.

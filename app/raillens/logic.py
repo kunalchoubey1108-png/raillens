@@ -19,6 +19,7 @@ DEFAULT_FLAGS = {
     "traffic_multiplier": 1,       # scenario 2: morning peak
     "upi_slow_rate": 0.0,          # scenario 3: gateway timeout + retry
     "idempotency": False,          # the fix for scenario 3
+    "live_feed_down": False,       # scenario 5: the railway API fails
 }
 
 
@@ -54,8 +55,9 @@ def clamp_flags(d: dict) -> dict:
         out["upi_slow_rate"] = min(1.0, max(0.0, float(d["upi_slow_rate"])))
     if "traffic_multiplier" in d:
         out["traffic_multiplier"] = min(5, max(1, int(d["traffic_multiplier"])))
-    if "idempotency" in d:
-        out["idempotency"] = bool(d["idempotency"])
+    for key in ("idempotency", "live_feed_down"):
+        if key in d:
+            out[key] = bool(d[key])
     if d.get("ticket_failure_line") in {"all", *STATIONS}:
         out["ticket_failure_line"] = d["ticket_failure_line"]
     return out

@@ -203,6 +203,16 @@
           </div>
           <button class="play" aria-label="Start slow upi gateway"><svg viewBox="0 0 13 14"><path d="M1 1l11 6-11 6z"/></svg></button>
         </div>
+
+        <div class="row" data-scenario="feed">
+          <div class="when"></div>
+          <div class="what">
+            <strong>railway api down</strong>
+            <span>live train feed fails, the map falls back to the timetable</span>
+            <div class="levels" id="feedstate" aria-live="polite"></div>
+          </div>
+          <button class="play" aria-label="Start railway api down"><svg viewBox="0 0 13 14"><path d="M1 1l11 6-11 6z"/></svg></button>
+        </div>
       </div>
     </section>
 
@@ -249,6 +259,7 @@
     ticket: { flag: "ticket_failure_rate", start: 0.4, off: 0, n: "01", label: v => `${Math.round(v * 100)}% fail` },
     peak:   { flag: "traffic_multiplier",  start: 3,   off: 1, n: "02", label: v => `${v}× traffic` },
     upi:    { flag: "upi_slow_rate",       start: 0.6, off: 0, n: "03", label: v => `${Math.round(v * 100)}% slow` },
+    feed:   { flag: "live_feed_down",      start: true, off: false, n: "04", label: () => "railway api down" },
   };
   let grafana = "http://localhost:3300", flags = null;
   const $ = id => document.getElementById(id);
@@ -258,6 +269,9 @@
     grafana = s.grafana; flags = s.flags;
     $("dash").href = $("dash-icon").href = dash();
     let anyOn = false;
+    const f = s.live_feed;
+    $("feedstate").textContent = f.fresh ? `trains on live delays · data ${f.age_s} s old`
+      : `timetable fallback · no data for ${f.age_s} s${f.breaker_open ? " · breaker open" : ""}`;
     for (const row of document.querySelectorAll("[data-scenario]")) {
       const sc = SCENARIOS[row.dataset.scenario], v = flags[sc.flag], on = v !== sc.off;
       anyOn ||= on;
@@ -267,7 +281,7 @@
       const name = row.querySelector("strong").textContent;
       play.setAttribute("aria-pressed", String(on));
       play.setAttribute("aria-label", `${on ? "Stop" : "Start"} ${name}`);
-      for (const group of row.querySelectorAll(".levels")) {
+      for (const group of row.querySelectorAll(".levels[data-flag]")) {
         const current = String(flags[group.dataset.flag]);
         const live = group.dataset.flag === sc.flag ? on : true;  // line choice shows even when off
         for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", String(live && b.dataset.value === current));
@@ -314,7 +328,7 @@
       post("/flags", { [sc.flag]: on ? sc.off : sc.start },
            on ? `Stopped: ${row.querySelector("strong").textContent}.` : `Started: ${sc.label(sc.start)}.`);
     });
-    for (const group of row.querySelectorAll(".levels")) {
+    for (const group of row.querySelectorAll(".levels[data-flag]")) {
       group.addEventListener("click", e => {
         const b = e.target.closest("button");
         if (!b) return;

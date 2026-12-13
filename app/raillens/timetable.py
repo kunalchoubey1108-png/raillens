@@ -100,12 +100,16 @@ _numbers = {line: count(1) for line in STATION_INFO}
 RAKES = [(f"{svc.line[0]}{next(_numbers[svc.line]):03d}", svc, k) for svc in SERVICES for k in range(svc.rakes)]
 
 
-def positions(now_s: float) -> list[dict]:
+def positions(now_s: float, delays: dict | None = None) -> list[dict]:
+    """Every rake's position. A rake with a live delay is placed where the timetable had it that many minutes ago."""
+    delays = delays or {}
     t_min = now_s / 60
     out = []
     for rake, svc, k in RAKES:
-        lat, lon = svc.position(k, t_min)
-        out.append({"rake": rake, "line": svc.line, "service": svc.name, "lat": round(lat, 5), "lon": round(lon, 5)})
+        late = delays.get(rake)
+        lat, lon = svc.position(k, t_min - (late or 0))
+        out.append({"rake": rake, "line": svc.line, "service": svc.name, "lat": round(lat, 5), "lon": round(lon, 5),
+                    "live": int(late is not None)})
     return out
 
 

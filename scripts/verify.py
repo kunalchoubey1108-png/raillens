@@ -117,6 +117,16 @@ def main():
         and v > 0.5 and f"{v:.2f}s", 120)
     http(f"{CONTROL}/reset")
 
+    print("Scenario 5: railway API down")
+    wait_for("trains placed by live delays", lambda: prom("count(raillens_train_live == 1)"), 150)
+    flags(live_feed_down=True)
+    wait_for("map falls back to the timetable", lambda: prom("count(raillens_train_live == 1)") is None
+             and f"data {prom('max(raillens_external_data_age_seconds)'):.0f}s old", 150)
+    wait_for("LiveTrainDataStale alert firing", lambda: prom('count(ALERTS{alertname="LiveTrainDataStale", alertstate="firing"})'))
+    wait_for("circuit breaker stopped calling the feed", lambda: prom("max(max_over_time(raillens_external_breaker_open[2m]))"))
+    http(f"{CONTROL}/reset")
+    wait_for("live delays back after the outage", lambda: prom("count(raillens_train_live == 1)"), 150)
+
     print("\nAll checks passed." if not failures else f"\nFailed: {', '.join(failures)}")
     return 1 if failures else 0
 

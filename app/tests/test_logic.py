@@ -86,9 +86,10 @@ def test_ledger_prunes_old_entries():
 
 def test_clamp_flags():
     out = clamp_flags({"traffic_multiplier": 50, "ticket_failure_rate": 2,
-                       "upi_slow_rate": -1, "idempotency": 1, "evil": "x", "ticket_failure_line": "Western"})
-    assert out == {"traffic_multiplier": 5, "ticket_failure_rate": 1.0,
-                   "upi_slow_rate": 0.0, "idempotency": True, "ticket_failure_line": "Western"}
+                       "upi_slow_rate": -1, "idempotency": 1, "evil": "x", "ticket_failure_line": "Western",
+                       "live_feed_down": 1})
+    assert out == {"traffic_multiplier": 5, "ticket_failure_rate": 1.0, "upi_slow_rate": 0.0,
+                   "idempotency": True, "ticket_failure_line": "Western", "live_feed_down": True}
     assert "ticket_failure_line" not in clamp_flags({"ticket_failure_line": "Metro"})
 
 

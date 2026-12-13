@@ -48,6 +48,15 @@ def test_next_rake_follows_one_gap_behind():
     assert svc.position(1, 30 + gap) == pytest.approx(svc.position(0, 30))
 
 
+def test_live_delays_shift_trains_back_along_their_route():
+    now = ist(9)
+    late = {t["rake"]: t for t in positions(now, {"W001": 5})}
+    on_time = {t["rake"]: t for t in positions(now - 300)}
+    assert (late["W001"]["lat"], late["W001"]["lon"]) == (on_time["W001"]["lat"], on_time["W001"]["lon"])
+    assert late["W001"]["live"] == 1 and late["W002"]["live"] == 0
+    assert all(t["live"] == 0 for t in positions(now))
+
+
 def test_rush_hours_in_mumbai_time():
     assert rush_factor(ist(14)) == 1.0
     assert rush_factor(ist(3)) == 1.0

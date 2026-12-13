@@ -31,9 +31,18 @@ services:
     <<: *app
     command: uvicorn raillens.control:app --host 0.0.0.0 --port 8080
     ports: ["8088:8080"]
+    depends_on: [otel-collector, railapi-mock]  # so the first feed calls don't trip the breaker
     environment:
       <<: *app-env
       GRAFANA_PUBLIC_URL: http://localhost:3300
+      # Live train feed. The stand-in allows a call every 15 s; a real provider's quota (300/day) means one per ~5 min.
+      RAILAPI_URL: http://railapi-mock:8090
+      RAILAPI_PROVIDER: railradar-mock
+      RAILAPI_DAILY_BUDGET: "5760"
+      RAILAPI_STALE_S: "60"  # keep in step with the LiveTrainDataStale alert
+  railapi-mock:
+    <<: *app
+    command: uvicorn raillens.livefeed:app --host 0.0.0.0 --port 8090
   loadgen:
     <<: *app
     command: python -m raillens.loadgen

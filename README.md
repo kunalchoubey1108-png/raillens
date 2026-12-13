@@ -82,6 +82,11 @@ Start with everything green on the dashboard, then use the chaos page.
 5. **Trains and the real rush.** **Trains running now** shows 169 simulated rakes moving between
    termini. Commuter traffic follows Mumbai time: it doubles from 8:30 to 10:30 AM IST and runs
    1.6× from 6 to 8:30 PM. Outside those hours, *3×* or *5×* on the chaos page stands in for the rush.
+6. **Railway API down.** Violet trains on the map are placed by live delays from the railway
+   feed, grey ones are timetable estimates. Start *railway api down*: the feed returns 503, the
+   circuit breaker stops calling it after 3 failures, and within about a minute every train turns
+   grey, **Live train feed: data age** goes red and `LiveTrainDataStale` fires. A purple marker
+   on the charts shows the switch. Click *All clear* and live delays return once the breaker retries.
 
 Click **All clear** to reset flags and ledgers between runs.
 
@@ -95,6 +100,7 @@ Alerting. Each one carries a `trace_link` that opens the matching failing traces
 | `PaidButNoTicket` | any booking paid more than 5 s ago has no ticket |
 | `PaymentSuccessBelow95` | payment success under 95% for 30 s |
 | `TimeToTicketP95Above5s` | p95 tap-to-ticket over 5 s for 30 s |
+| `LiveTrainDataStale` | the live train feed hasn't answered for 60 s, so the map is on the timetable only |
 
 ## Repo layout
 
@@ -116,7 +122,9 @@ docs/superpowers/    design and implementation plan
 The real station map (M1) is in: bookings use the 123 real stations, fares grow with distance,
 and every booking metric carries its line and source station. Simulated trains and rush-hour
 traffic (M2) are in too: trains run on standard gaps between trains, not the published timetable.
-A monitored live-data overlay (M3) is planned in
+The live overlay (M3) runs against `railapi-mock`, a stand-in for a third-party railway API, so
+the demo works offline and without an API key. Plugging in a real provider (for example
+Railradar) means adding its key and response mapping in `app/raillens/railapi.py`. Details are in
 [`docs/superpowers/specs/2026-12-13-railway-data-and-maps.md`](docs/superpowers/specs/2026-12-13-railway-data-and-maps.md).
 Short version: there is no official public API for live Mumbai Local positions, so the plan uses
 open map and timetable data first and treats any live feed as an optional, monitored dependency.
