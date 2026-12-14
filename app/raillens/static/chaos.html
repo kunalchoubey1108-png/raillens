@@ -28,7 +28,8 @@
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
   .dot.live { background: var(--ok); } .dot.down { background: var(--now); }
   .wordmark { font-weight: 700; font-size: 17px; color: var(--muted); letter-spacing: -0.01em; }
-  .bar a { text-decoration: none; font-size: 12px; font-weight: 600; }
+  .bar a { text-decoration: none; font-size: 12px; font-weight: 600; align-self: stretch; width: 100%;
+           display: flex; align-items: center; justify-content: center; }
   .bar a:hover { text-decoration: underline; }
 
   /* rails */
@@ -39,9 +40,12 @@
   .vert.up { transform: rotate(180deg); }
   .rail .vert { margin-top: auto; margin-bottom: 28px; }
   .round { width: 34px; height: 34px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center;
-           font-size: 17px; line-height: 1; transition: background .15s; }
+           font-size: 17px; line-height: 1; transition: background-color .15s, transform .12s ease-out; }
   .round:hover { background: #cfd5df; }
-  .health { width: 8px; height: 8px; border: 1px solid var(--muted); border-radius: 50%; }
+  .round:active { transform: scale(.92); }
+  .health { width: 8px; height: 8px; border: 1px solid var(--muted); border-radius: 50%; transition: background-color .3s, border-color .3s; }
+  .dot { transition: background-color .3s; }
+  button { -webkit-tap-highlight-color: transparent; }
   .health.alert { background: var(--now); border-color: var(--now); }
 
   /* centre */
@@ -75,19 +79,27 @@
   .what strong { font-size: 13px; }
   .what > span { color: var(--muted); font-size: 12.5px; font-weight: 500; }
   .levels { display: flex; gap: 12px; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
-  .levels button { padding: 2px 0; border-bottom: 1px solid transparent; }
+  .levels button { position: relative; padding: 2px 0; border-bottom: 1px solid transparent;
+                   transition: color .15s, border-color .15s, transform .12s ease-out; }
+  .levels button::after { content: ""; position: absolute; inset: -3px -6px; }  /* 28px touch target, same look */
   .levels button:hover { color: var(--ink); }
+  .levels button:active { transform: scale(.94); }
   .levels button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
-  .play { display: grid; place-items: center; border-left: 1px solid transparent; }
-  .play svg { width: 13px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.4; }
+  .play { display: grid; place-items: center; border-left: 1px solid transparent; border-bottom: 1px solid transparent;
+          transition: background-color .2s, border-color .2s; }
+  .play svg { width: 13px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.4;
+              transition: fill .2s, stroke .2s, transform .12s ease-out; }
   .play:hover svg { stroke: var(--ink); }
+  .play:active svg { transform: scale(.8); }
   .row.on .play { background: #d4d9e2; border-left-color: var(--line); border-bottom: 1px solid var(--line); }
   .row.on .play svg { fill: var(--violet); stroke: var(--violet); }
 
   /* lower card */
   .ledger { padding: 22px 22px 26px 68px; }
   .ledger h2, .pack h2 { margin: 0; font-size: 13px; font-weight: 600; }
-  .count { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .count { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 6px 0 2px; font-variant-numeric: tabular-nums;
+           transform-origin: left center; transition: color .3s; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .count.bad { color: var(--now); }
   .ledger .sub { color: var(--muted); font-size: 12px; font-weight: 500; }
   .ids { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
@@ -100,21 +112,32 @@
   .pack > div:first-child { padding: 12px 22px; }
   .pack .price { color: var(--muted); font-weight: 600; font-size: 13px; }
   .step { display: grid; place-items: center; border-left: 1px solid var(--line); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  button.step { font-size: 20px; font-weight: 300; }
+  button.step { font-size: 20px; font-weight: 300; transition: background-color .15s, color .15s; }
   button.step:hover { background: #d4d9e2; }
+  button.step:active { background: #c8cfda; }
   button.step:disabled { color: var(--faint); cursor: default; background: none; }
   .perks { list-style: none; margin: 0; padding: 14px 22px 4px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
-  .perks li::before { content: "+"; color: var(--ink); margin-right: 8px; }
+  .perks li { display: grid; grid-template-columns: 16px 1fr; }
+  .perks li::before { content: "+"; color: var(--ink); }
   .fix { margin: 14px 22px 22px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .fix strong { font-size: 13px; } .fix span { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
-  .switch { width: 44px; height: 24px; border: 1px solid var(--ink); border-radius: 12px; position: relative; flex: none; }
-  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
+  .switch { width: 44px; height: 24px; border: 1px solid var(--ink); border-radius: 12px; position: relative; flex: none;
+            transition: background-color .2s, border-color .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink);
+                   transition: transform .22s cubic-bezier(.2, .8, .2, 1), background-color .2s; }
+  .switch:active::after { transform: scale(.85); }
   .switch[aria-checked="true"] { background: var(--violet); border-color: var(--violet); }
   .switch[aria-checked="true"]::after { transform: translateX(20px); background: #fff; }
+  .switch[aria-checked="true"]:active::after { transform: translateX(20px) scale(.85); }
 
-  .msg { min-height: 18px; font-size: 12px; color: var(--muted); padding-left: 2px; }
+  /* confirmation toast: pinned to the screen, so it shows on a phone too */
+  .msg { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 10; max-width: calc(100vw - 32px);
+         padding: 10px 16px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 600;
+         box-shadow: 0 6px 20px rgba(58, 63, 75, .25); pointer-events: none;
+         opacity: 0; transform: translate(-50%, 8px); transition: opacity .2s, transform .2s ease-out; }
+  .msg.show { opacity: 1; transform: translate(-50%, 0); }
 
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   @media (max-width: 860px) {
     .frame { grid-template-columns: 1fr; margin: 0; }
     .rail { display: none; }
@@ -123,6 +146,9 @@
     .rail:first-of-type .glyphs, .rail:first-of-type .vert { display: none; }
     .rail:first-of-type::after { content: "all clear"; font-size: 12px; font-weight: 600; color: var(--muted); }
     main { padding: 24px 16px 40px; }
+  }
+  /* tablets keep both columns, so the count stays beside the scenarios; phones stack */
+  @media (max-width: 640px) {
     .card { grid-template-columns: 1fr; }
     .card > .side + .side { border-left: 1px solid var(--line); border-top: 0; }
     .hero { border-right: 1px solid var(--line); }
@@ -219,7 +245,8 @@
     <section class="card" aria-label="Reconciliation and fixes">
       <div class="side plain ledger">
         <h2>paid, no ticket</h2>
-        <div id="count" class="count" aria-live="polite">0</div>
+        <div id="count" class="count">0</div>
+        <span id="count-sr" class="sr" aria-live="polite"></span>
         <div class="sub">bookings in the last 5 min, found by reconciliation.<br>every rupee matched to a ticket.</div>
         <ul id="ids" class="ids"></ul>
         <div id="empty" class="empty">No commuter is waiting on a ticket.</div>
@@ -261,12 +288,19 @@
     upi:    { flag: "upi_slow_rate",       start: 0.6, off: 0, n: "03", label: v => `${Math.round(v * 100)}% slow` },
     feed:   { flag: "live_feed_down",      start: true, off: false, n: "04", label: () => "railway api down" },
   };
-  let grafana = "http://localhost:3300", flags = null;
+  // What /reset leaves behind, so "all clear" can show at once.
+  const ALL_CLEAR = { paid_without_ticket: 0, missing: [], flags: { ticket_failure_line: "all", idempotency: false } };
+  for (const sc of Object.values(SCENARIOS)) ALL_CLEAR.flags[sc.flag] = sc.off;
+
+  let grafana = "http://localhost:3300", flags = null, last = null, busy = 0, first = true, msgTimer = 0;
   const $ = id => document.getElementById(id);
   const dash = (q = "") => `${grafana}/d/raillens/raillens?from=now-15m&to=now${q}`;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const anim = (el, frames, ms) => calm.matches || el.animate(frames, { duration: ms, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  const rise = el => anim(el, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], 220);
 
   function render(s) {
-    grafana = s.grafana; flags = s.flags;
+    last = s; grafana = s.grafana; flags = s.flags;
     $("dash").href = $("dash-icon").href = dash();
     let anyOn = false;
     const f = s.live_feed;
@@ -275,8 +309,12 @@
     for (const row of document.querySelectorAll("[data-scenario]")) {
       const sc = SCENARIOS[row.dataset.scenario], v = flags[sc.flag], on = v !== sc.off;
       anyOn ||= on;
+      if (first || row.classList.contains("on") !== on) {
+        const when = row.querySelector(".when");
+        when.innerHTML = on ? `<span class="now">now</span>` : `${sc.n}<small>off</small>`;
+        if (!first) rise(when);
+      }
       row.classList.toggle("on", on);
-      row.querySelector(".when").innerHTML = on ? `<span class="now">now</span>` : `${sc.n}<small>off</small>`;
       const play = row.querySelector(".play");
       const name = row.querySelector("strong").textContent;
       play.setAttribute("aria-pressed", String(on));
@@ -294,11 +332,57 @@
     $("idem").setAttribute("aria-checked", String(flags.idempotency));
     $("health").classList.toggle("alert", anyOn || s.paid_without_ticket > 0);
 
-    $("count").textContent = s.paid_without_ticket;
-    $("count").classList.toggle("bad", s.paid_without_ticket > 0);
+    showCount(s.paid_without_ticket);
     $("empty").hidden = s.missing.length > 0;
-    $("ids").innerHTML = s.missing.slice(-6).reverse().map(id =>
-      `<li><a href="${dash(`&var-booking_id=${id}`)}">${id}<span>open journey in grafana</span></a></li>`).join("");
+    showIds(s.missing.slice(-6).reverse());
+    first = false;
+  }
+
+  // The count rolls to its new value and pulses when it rises.
+  let counted = 0, countTo = 0, countFrame = 0;
+  function showCount(n) {
+    const el = $("count");
+    el.classList.toggle("bad", n > 0);
+    if (n === countTo && !first) return;
+    if (n > countTo && !first) anim(el, [{ transform: "scale(1.08)" }, { transform: "none" }], 320);
+    if (!first) $("count-sr").textContent = `${n} paid without a ticket`;
+    const from = counted, t0 = performance.now(), instant = first || calm.matches;
+    countTo = n;
+    cancelAnimationFrame(countFrame);
+    const step = now => {
+      const p = instant ? 1 : Math.min(1, (now - t0) / 450);
+      counted = Math.round(from + (n - from) * (1 - (1 - p) ** 3));
+      el.textContent = counted;
+      if (p < 1) countFrame = requestAnimationFrame(step);
+    };
+    step(t0);
+  }
+
+  // New booking IDs slide in at the top; rows already shown stay put (and keep focus).
+  function showIds(want) {
+    const list = $("ids");
+    for (const li of [...list.children]) if (!want.includes(li.dataset.id)) li.remove();
+    want.forEach((id, i) => {
+      let li = [...list.children].find(x => x.dataset.id === id);
+      const fresh = !li;
+      if (fresh) {
+        li = document.createElement("li");
+        li.dataset.id = id;
+        const a = li.appendChild(document.createElement("a"));
+        a.href = dash(`&var-booking_id=${encodeURIComponent(id)}`);
+        a.append(id, Object.assign(document.createElement("span"), { textContent: "open journey in grafana" }));
+      }
+      if (list.children[i] !== li) list.insertBefore(li, list.children[i] ?? null);
+      if (fresh && !first) rise(li);
+    });
+  }
+
+  function say(text) {
+    const m = $("msg");
+    m.textContent = text;
+    m.classList.add("show");
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => m.classList.remove("show"), 2800);
   }
 
   function setConn(ok) {
@@ -307,16 +391,28 @@
   }
 
   async function refresh() {
-    try { render(await (await fetch("/status")).json()); setConn(true); }
-    catch { setConn(false); $("msg").textContent = "Control service not reachable."; }
+    if (busy) return;  // a click is in flight: don't let an older poll undo what it shows
+    try {
+      const s = await (await fetch("/status")).json();
+      if (!busy) render(s);
+      setConn(true);
+    } catch { setConn(false); say("Control service not reachable."); }
   }
 
-  async function post(url, body, note) {
+  // Show the result of a click at once, then confirm with the server; undo it if the server says no.
+  async function post(url, body, note, guess = body && { flags: body }) {
+    const before = last;
+    if (before && guess) render({ ...before, ...guess, flags: { ...before.flags, ...guess.flags } });
+    busy++;
     try {
       const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
                                    body: body ? JSON.stringify(body) : undefined });
-      $("msg").textContent = r.ok ? note : `Request failed (${r.status}).`;
-    } catch { $("msg").textContent = "Control service not reachable."; }
+      if (!r.ok) throw new Error(`Request failed (${r.status}).`);
+      say(note);
+    } catch (e) {
+      if (before) render(before);
+      say(e instanceof TypeError ? "Control service not reachable." : e.message);
+    } finally { busy--; }
     refresh();
   }
 
@@ -341,7 +437,7 @@
   $("plus").addEventListener("click", () => flags && post("/flags", { traffic_multiplier: flags.traffic_multiplier + 1 }, "Traffic raised."));
   $("idem").addEventListener("click", () => flags && post("/flags", { idempotency: !flags.idempotency },
     flags.idempotency ? "Idempotency key off: retries can charge twice." : "Idempotency key on: retries are deduplicated."));
-  $("reset-x").addEventListener("click", () => post("/reset", null, "All clear. Flags and ledgers reset."));
+  $("reset-x").addEventListener("click", () => post("/reset", null, "All clear. Flags and ledgers reset.", ALL_CLEAR));
 
   const tick = () => { $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }); };
   tick(); setInterval(tick, 10000);
