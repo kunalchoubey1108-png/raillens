@@ -72,8 +72,10 @@ Start with everything green on the dashboard, then use the chaos page.
    stations turn orange and red on the **Where commuters are failing** map, and the table next to
    it names the worst stations. Click *Off*.
 2. **Morning peak.** Click *5×*. In **p95 latency by service**, the payment gateway queue climbs
-   first, because the UPI gateway has 4 slots. Time-to-ticket crosses the 5 s line and its alert
-   fires. Click *1×*.
+   first, because the UPI gateway has 4 slots. It levels off near 2 s: payment turns away a request
+   it can no longer answer before booking's 2 s timeout, without charging it. About 1 in 4 payments
+   fail, the `PaymentSuccessBelow95` alert fires, and time-to-ticket climbs towards the 5 s line.
+   Click *1×*: payments are back to 100% within about a minute.
 3. **Slow UPI and retries.** Click *60% slow*. Booking times out at 2 s and retries, and
    **Duplicate charges** starts counting: commuters charged twice for one ticket. Now turn the
    **idempotency key** fix *On*: retries are deduplicated on the booking ID and the counter stops.

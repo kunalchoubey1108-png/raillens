@@ -11,13 +11,12 @@ from pydantic import BaseModel
 
 from . import telemetry
 from .flags import FlagsClient
-from .logic import fare, new_booking_id, on_line
+from .logic import PAYMENT_TIMEOUT_S, fare, new_booking_id, on_line
 from .telemetry import bid
 
 tracer, meter, log = telemetry.setup("booking")
 PAYMENT_URL = os.getenv("PAYMENT_URL", "http://localhost:8001")
 TICKET_URL = os.getenv("TICKET_URL", "http://localhost:8002")
-PAYMENT_TIMEOUT_S = 2.0
 PAYMENT_ATTEMPTS = 3
 
 bookings = meter.create_counter("raillens_bookings", description="Bookings by final status")

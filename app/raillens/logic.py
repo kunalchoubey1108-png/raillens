@@ -12,6 +12,7 @@ _KM = {(line, s["name"]): s["km"] for line, stations in STATION_INFO.items() for
 HUBS = {"CSMT", "Churchgate", "Dadar", "Bandra", "Andheri", "Borivali", "Kurla", "Ghatkopar",
         "Thane", "Kalyan", "Vashi", "Panvel", "Virar"}
 UPI_APPS = ["GPay", "PhonePe", "Paytm", "BHIM"]
+PAYMENT_TIMEOUT_S = 2.0  # booking gives up on a /pay call after this, so payment must not queue past it
 
 DEFAULT_FLAGS = {
     "ticket_failure_rate": 0.0,    # scenario 1: paid, no ticket

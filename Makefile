@@ -12,7 +12,7 @@ verify:  ## end-to-end check of the running stack (about 5 minutes)
 	python3 scripts/verify.py
 
 test:    ## unit tests (needs uv)
-	cd app && PYTHONPATH=. uv run --no-project --python 3.12 --with pytest --with httpx pytest -q
+	cd app && PYTHONPATH=. uv run --no-project --python 3.12 --with pytest --with-requirements requirements.txt pytest -q
 
 logs:
 	docker compose logs -f --tail=50 booking payment ticket control
