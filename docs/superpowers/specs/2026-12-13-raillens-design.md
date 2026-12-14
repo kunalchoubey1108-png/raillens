@@ -1,6 +1,6 @@
 # RailLens — design
 
-Team Trace Express (Kunal Choubey, Aniruddh Dubey, Sneha Tiwari).
+Team Paranoid Android (Kunal Choubey, Aniruddh Dubey, Sneha Tiwari).
 Observability Hackathon 2026, Grafana & Friends Mumbai, Track 3:
 "Mumbai Local Tracker: End-to-End Observability for Ticketing and Payments".
 

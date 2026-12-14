@@ -5,7 +5,7 @@
 *The 8:12 rush is chaos. Your dashboard shouldn't be.*
 Break it on purpose, find it in one click, and match every rupee to a ticket.
 
-Team **Trace Express**: Kunal Choubey, Aniruddh Dubey, Sneha Tiwari.
+Team **Paranoid Android**: Kunal Choubey, Aniruddh Dubey, Sneha Tiwari.
 Shortlisted for the Observability Hackathon 2026 by Grafana & Friends Mumbai,
 Track 3: *Mumbai Local Tracker: End-to-End Observability for Ticketing and Payments*.
 
